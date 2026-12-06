@@ -4,10 +4,6 @@
 
 The central home of Oak National Academy's agent skills. It publishes the npm package `@oaknational/oak-agent-skills`, which holds the skills and the `oak-skills` command-line tool that syncs them into consuming repositories.
 
-## First-iteration build
-
-While the first iteration is being built, agents follow `docs/plans/agent-build-brief.md`. That file and the design documents beside it are kept locally and aren't committed.
-
 ## Commands
 
 - Install: `pnpm install`. It needs Node 24.22.1 or a later Node 24, the range in `engines`, which also applies to the published tool. `engineStrict` in `pnpm-workspace.yaml` makes pnpm refuse any other version.
