@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { TROUBLESHOOTING_ANCHORS } from '../../src/commands/check.ts';
+import { TROUBLESHOOTING_ANCHORS, TROUBLESHOOTING_URL } from '../../src/commands/check.ts';
 import { applySync, planSync } from '../../src/lib/sync.ts';
 import { run } from '../../src/run.ts';
 import { capture } from '../helpers/capture.ts';
@@ -29,7 +29,8 @@ async function check(cwd: string, packageDir = packageFixture) {
   return { code, out: captured.out(), err: captured.err() };
 }
 
-const docs = 'https://github.com/oaknational/oak-agent-skills/blob/main/docs/troubleshooting.md';
+const docs =
+  'https://github.com/oaknational/oak-agent-skills/blob/main/docs/oak-skills-cli/exit-codes.md';
 
 describe('oak-skills check', () => {
   it('passes a clean repository', async () => {
@@ -185,10 +186,15 @@ function anchor(heading: string): string {
 }
 
 describe('the troubleshooting links', () => {
+  it('points at a file in this repository', () => {
+    expect(TROUBLESHOOTING_URL).toBe(docs);
+  });
+
   it.each(Object.entries(TROUBLESHOOTING_ANCHORS))(
     'exit code %s links to a heading that exists',
     (_code, slug) => {
-      const headings = readFileSync(join(repoRoot, 'docs/troubleshooting.md'), 'utf8')
+      const file = TROUBLESHOOTING_URL.split('/blob/main/')[1] ?? '';
+      const headings = readFileSync(join(repoRoot, file), 'utf8')
         .split('\n')
         .filter((line) => line.startsWith('#'))
         .map((line) => anchor(line.replace(/^#+ /, '')));
