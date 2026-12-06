@@ -1,5 +1,18 @@
 # @oaknational/oak-agent-skills
 
+## 0.4.0
+
+### Minor Changes
+
+- 9f8c8b4: The `oakSkills` settings now mirror the package's `skills/shared/` and `skills/repos/` folders: the shared-skill settings sit under `shared`, profiles are now called groups, and `repo` gives the repository's code to receive its bundle, in place of `bundle`: `{ "shared": { "groups": [...], "include": [...], "exclude": [...] }, "repo": "owa" }`. `init` writes this shape and takes `--group` to add a group, and `init` and `promote --new` take `--repo` in place of `--bundle`.
+- 9f8c8b4: Shared skills now live in `skills/shared/` instead of `skills/central/`, the name the docs already use for them, and the file that defines the groups of shared skills has moved in with them, to `skills/shared/groups.json`.
+
+### Patch Changes
+
+- 9f8c8b4: `skills/` and `skills/repos/` now each have a README: the first explains shared skills, bundles and groups, and the second how a repository bundle is laid out, received and created. `oak-skills validate` allows a `README.md` in both folders, and `sync` doesn't count the one in `skills/repos/` as a bundle.
+- 0c2ae0c: `oak-skills validate`, which only runs in the central repository, now checks the skills table in `docs/SKILLS_INDEX.md` instead of `README.md`.
+- 6556bb7: The sync workflow template ends each `case` statement with a default branch, so code-quality checks such as SonarCloud accept it in repositories that run them. The workflow behaves the same.
+
 ## 0.3.0
 
 ### Minor Changes
