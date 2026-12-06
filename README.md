@@ -39,12 +39,12 @@ In a repository you want to receive the skills, which needs Node 24.22.1 or a la
 
    In a pnpm workspace that lists packages, add `--workspace-root` to `pnpm add`, so the package goes in the root `package.json`.
 
-`init` writes the settings, workflows and starter files the repository needs, runs the first sync and lists what it can't do for you. Add `--group frontend` for a repository with an interface. Review and commit what it wrote. The workflows install the Node version in `package.json`'s `engines.node`, so set it if it's missing. [Subscribing a repository](docs/cli.md#subscribing-a-repository) covers bundles, pnpm workspaces and the GitHub set-up.
+`init` writes the settings, workflows and starter files the repository needs, runs the first sync and lists what it can't do for you. Add `--group frontend` for a repository with an interface. Review and commit what it wrote. The workflows install the Node version in `package.json`'s `engines.node`, so set it if it's missing. [Bootstrapping a repository](docs/cli.md#bootstrapping-a-repository) covers bundles, pnpm workspaces and the GitHub set-up.
 
 ## Documentation
 
 - [Skills index](docs/SKILLS_INDEX.md): every skill in the package, the group or bundle that includes it, and what it does.
-- [Using oak-skills](docs/cli.md): subscribing a repository, choosing and syncing skills, checking them in CI, editing and promoting a skill, removing a skill, and releasing.
+- [Using oak-skills](docs/cli.md): bootstrapping a repository, choosing and syncing skills, checking them in CI, editing and promoting a skill, removing a skill, and releasing.
 - [Contributing a skill](docs/contributing-a-skill.md): where a skill belongs, how to write and name it, groups, vendoring and deprecating skills, changesets, and review.
 - [Troubleshooting oak-skills](docs/troubleshooting.md): what each exit code means and how to fix it, and other problems with syncing, Dependabot updates, promoting and skill links.
 

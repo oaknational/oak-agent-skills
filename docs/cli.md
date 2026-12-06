@@ -12,7 +12,7 @@ Every command finds the repository root with git and acts there, whichever folde
 
 Run `pnpm exec oak-skills --help` to list the commands, `pnpm exec oak-skills <command> --help` for a command's options, and `pnpm exec oak-skills --version` for the version installed.
 
-## Subscribing a repository
+## Bootstrapping a repository
 
 To start receiving Oak's skills, first exempt the package from pnpm's release age. Add it to `minimumReleaseAgeExclude` in the root `pnpm-workspace.yaml`, creating the file if there isn't one:
 
