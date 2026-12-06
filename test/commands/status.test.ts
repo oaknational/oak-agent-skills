@@ -17,7 +17,7 @@ afterEach(() => {
 function synced(): TempRepo {
   const repo = createTempRepo('single-package');
   repos.push(repo);
-  setOakSkills(repo.root, { profiles: ['base'] });
+  setOakSkills(repo.root, { shared: { groups: ['base'] } });
   applySync(planSync(repo.root, packageFixture));
   return repo;
 }
@@ -49,7 +49,7 @@ describe('oak-skills status', () => {
     const { root } = synced();
     writeFileSync(join(root, '.agents/skills/oak-alpha/SKILL.md'), 'edited');
     writeTree(root, { '.agents/skills/notes/SKILL.md': 'x' });
-    setOakSkills(root, { profiles: ['base', 'frontend'] });
+    setOakSkills(root, { shared: { groups: ['base', 'frontend'] } });
     expect((await status(root)).out).toBe(
       [
         'oak-skills 1.2.3. Skills synced from version 1.2.3.',
@@ -68,12 +68,12 @@ describe('oak-skills status', () => {
   it('reports configuration problems, and says when nothing has been synced', async () => {
     const repo = createTempRepo('single-package');
     repos.push(repo);
-    setOakSkills(repo.root, { profiles: ['nope'] });
+    setOakSkills(repo.root, { shared: { groups: ['nope'] } });
     const result = await status(repo.root);
     expect(result.code).toBe(5);
     expect(result.out).toContain('oak-skills 1.2.3. No skills have been synced yet.');
     expect(result.out).toContain(
-      'Configuration problems:\n  oakSkills in package.json: unknown profile "nope"',
+      'Configuration problems:\n  oakSkills in package.json: unknown group "nope"',
     );
     expect(result.out).toContain('Status: configuration problem (exit code 5)');
   });
@@ -99,7 +99,7 @@ describe('oak-skills status', () => {
   it('gives null for the synced version in JSON before the first sync', async () => {
     const repo = createTempRepo('single-package');
     repos.push(repo);
-    setOakSkills(repo.root, { profiles: ['base'] });
+    setOakSkills(repo.root, { shared: { groups: ['base'] } });
     expect(JSON.parse((await status(repo.root, '--json')).out)).toMatchObject({
       syncedVersion: null,
       exitCode: 2,

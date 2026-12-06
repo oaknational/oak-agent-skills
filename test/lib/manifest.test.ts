@@ -18,11 +18,11 @@ const SUM = (digit: string) => digit.repeat(64);
 const manifest: Manifest = {
   manifestVersion: 1,
   package: { name: '@oaknational/oak-agent-skills', version: '1.2.3' },
-  config: { profiles: ['base'], bundle: 'owa', include: [], exclude: ['oak-beta'] },
+  config: { groups: ['base'], repo: 'owa', include: [], exclude: ['oak-beta'] },
   skills: {
     'owa-routing': { source: 'skills/repos/owa/owa-routing', files: { 'SKILL.md': SUM('2') } },
     'oak-alpha': {
-      source: 'skills/central/oak-alpha',
+      source: 'skills/shared/oak-alpha',
       files: { 'references/guide.md': SUM('1'), 'SKILL.md': SUM('0') },
     },
   },
@@ -91,19 +91,16 @@ describe('the manifest', () => {
 
   const withFiles = (files: Record<string, string>): Manifest => ({
     ...manifest,
-    skills: { 'oak-alpha': { source: 'skills/central/oak-alpha', files } },
+    skills: { 'oak-alpha': { source: 'skills/shared/oak-alpha', files } },
     symlinks: [],
   });
 
   it.each([
     ['an older version', { ...manifest, manifestVersion: 0 }],
     ['no package version', { ...manifest, package: { name: 'x' } }],
-    ['a bad bundle', { ...manifest, config: { ...manifest.config, bundle: 3 } }],
-    [
-      'profiles that are not a list',
-      { ...manifest, config: { ...manifest.config, profiles: 'base' } },
-    ],
-    ['a skill without files', { ...manifest, skills: { x: { source: 'skills/central/x' } } }],
+    ['a bad repo', { ...manifest, config: { ...manifest.config, repo: 3 } }],
+    ['groups that are not a list', { ...manifest, config: { ...manifest.config, groups: 'base' } }],
+    ['a skill without files', { ...manifest, skills: { x: { source: 'skills/shared/x' } } }],
     [
       'a checksum that is not a string',
       { ...manifest, skills: { x: { source: 's', files: { a: 1 } } } },
@@ -121,7 +118,7 @@ describe('the manifest', () => {
     ],
     [
       'a source that leaves a skill folder',
-      { ...manifest, skills: { x: { source: 'skills/central/../../src', files: {} } } },
+      { ...manifest, skills: { x: { source: 'skills/shared/../../src', files: {} } } },
     ],
     ['a list instead of an object', []],
     ['a file path that leaves the skill folder', withFiles({ '../../package.json': SUM('0') })],

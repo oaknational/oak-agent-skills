@@ -14,7 +14,7 @@ import {
   type ManifestSkill,
 } from './manifest.ts';
 import { readPackageInfo } from './package-info.ts';
-import { readOakSkillsConfig, resolveSkills, type ResolvedSkill } from './profiles.ts';
+import { readOakSkillsConfig, resolveSkills, type ResolvedSkill } from './groups.ts';
 import { findRepositoryRoot, readRootPackageJson } from './root.ts';
 import { linkPath, linkTarget } from './shims.ts';
 import {

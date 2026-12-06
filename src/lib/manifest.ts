@@ -17,7 +17,7 @@ export interface ManifestSkill {
 export interface Manifest {
   manifestVersion: 1;
   package: { name: string; version: string };
-  config: { profiles: string[]; bundle: string | null; include: string[]; exclude: string[] };
+  config: { groups: string[]; repo: string | null; include: string[]; exclude: string[] };
   skills: Record<string, ManifestSkill>;
   symlinks: { path: string; target: string }[];
 }
@@ -25,7 +25,7 @@ export interface Manifest {
 // The patterns in schema/manifest.schema.json. Sync and promote delete folders by these values,
 // so none may lead outside .agents/skills/ or a skill folder in the central repository.
 export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const SKILL_SOURCE = /^skills\/(?:central|repos\/[a-z0-9]{2,4})\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SKILL_SOURCE = /^skills\/(?:shared|repos\/[a-z0-9]{2,4})\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILE_PATH = /^(?!\.\.?(?:\/|$))[^/\\\0]+(?:\/(?!\.\.?(?:\/|$))[^/\\\0]+)*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const LINK_PATH = /^\.claude\/skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -52,8 +52,8 @@ function isManifest(value: unknown): value is Manifest {
     typeof pkg.name === 'string' &&
     typeof pkg.version === 'string' &&
     isObject(config) &&
-    isStringList(config.profiles) &&
-    (config.bundle === null || typeof config.bundle === 'string') &&
+    isStringList(config.groups) &&
+    (config.repo === null || typeof config.repo === 'string') &&
     isStringList(config.include) &&
     isStringList(config.exclude) &&
     isObject(skills) &&
@@ -127,8 +127,8 @@ export function serialiseManifest(manifest: Manifest): string {
     manifestVersion: 1,
     package: { name: manifest.package.name, version: manifest.package.version },
     config: {
-      profiles: manifest.config.profiles,
-      bundle: manifest.config.bundle,
+      groups: manifest.config.groups,
+      repo: manifest.config.repo,
       include: manifest.config.include,
       exclude: manifest.config.exclude,
     },

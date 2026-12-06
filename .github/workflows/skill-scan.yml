@@ -44,11 +44,11 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             # Every skill folder with a changed file, leaving out skills the pull request deletes.
             git diff --name-only "origin/${BASE_REF}...HEAD" -- skills \
-              | sed -nE 's#^(skills/(central|repos/[a-z]+)/[a-z0-9-]+)/.*#\1#p' \
+              | sed -nE 's#^(skills/(shared|repos/[a-z]+)/[a-z0-9-]+)/.*#\1#p' \
               | sort -u \
               | while read -r dir; do [ -d "$dir" ] && echo "$dir"; done > "$list"
           else
-            find skills/central skills/repos -mindepth 2 -maxdepth 3 -name SKILL.md -exec dirname {} + 2>/dev/null \
+            find skills/shared skills/repos -mindepth 2 -maxdepth 3 -name SKILL.md -exec dirname {} + 2>/dev/null \
               | sort -u > "$list" || true
           fi
           echo "Skills to scan:"

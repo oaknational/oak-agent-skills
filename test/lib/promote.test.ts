@@ -53,7 +53,7 @@ function central(version?: string, packageDir?: string): CentralRemote {
 // A consuming repository on GitHub, synced from the stand-in package, with an edited skill.
 function consumer(
   packageDir = packageFixture,
-  oakSkills: unknown = { profiles: ['base'], bundle: 'owa' },
+  oakSkills: unknown = { shared: { groups: ['base'] }, repo: 'owa' },
 ): TempRepo {
   const repo = createTempRepo('single-package');
   cleanups.push(repo.cleanup);
@@ -78,7 +78,7 @@ const editAlpha = (
 const options = (overrides: Partial<PromoteOptions> = {}): PromoteOptions => ({
   name: 'oak-alpha',
   isNew: false,
-  bundle: undefined,
+  repo: undefined,
   bump: 'patch',
   message: 'Say to read the guide first',
   dryRun: false,
@@ -157,7 +157,7 @@ describe('promote, 6.1: preconditions', () => {
 
   it('stops with the configuration exit code on a configuration problem', async () => {
     const repo = consumer();
-    setOakSkills(repo.root, { profiles: ['nope'] });
+    setOakSkills(repo.root, { shared: { groups: ['nope'] } });
     await expect(run(repo.root, fakeGitHub(central())).promise).rejects.toThrow(
       expect.objectContaining({ exitCode: ExitCode.Configuration }),
     );
@@ -190,7 +190,7 @@ describe('promote, 6.1: preconditions', () => {
   it('stops when the repository has never synced', async () => {
     const repo = createTempRepo('single-package');
     cleanups.push(repo.cleanup);
-    setOakSkills(repo.root, { profiles: ['base'] });
+    setOakSkills(repo.root, { shared: { groups: ['base'] } });
     await expect(run(repo.root, fakeGitHub(central())).promise).rejects.toThrow(
       'The skills are out of date',
     );
@@ -256,7 +256,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     expect(pr).toMatchObject({ repo: 'oaknational/oak-agent-skills', base: 'main', draft: false });
     expect(pr?.head).toBe(`promote/oak-alpha-${String(NOW.getTime())}`);
 
-    const skill = remote.read(pr?.head ?? '', 'skills/central/oak-alpha/SKILL.md');
+    const skill = remote.read(pr?.head ?? '', 'skills/shared/oak-alpha/SKILL.md');
     expect(skill).toContain('Read [the guide](references/guide.md) first.');
     expect(skill).toContain("updated: '2026-11-02'");
     expect(
@@ -270,7 +270,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     expect(commit).toContain('Originating-Repo: oaknational/owa-test');
 
     expect(pr?.body).toContain('## What changed and why\n\nSay to read the guide first');
-    expect(pr?.body).toContain('## Skills affected\n\nskills/central/oak-alpha');
+    expect(pr?.body).toContain('## Skills affected\n\nskills/shared/oak-alpha');
     expect(pr?.body).toContain('Originating-Repo: oaknational/owa-test');
     expect(pr?.body).toContain('- [ ] This needs agent judgement');
 
@@ -320,7 +320,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     cleanups.push(() => {
       removeTree(pkg);
     });
-    const guide = 'skills/central/oak-alpha/references/guide.md';
+    const guide = 'skills/shared/oak-alpha/references/guide.md';
     writeFileSync(join(pkg, guide), '# Alpha guide\n\nOne.\nTwo.\nThree.\nFour.\n\nMore.\n');
     const repo = consumer(pkg);
     const local = join(repo.root, '.agents/skills/oak-alpha/references/guide.md');
@@ -346,7 +346,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
       'git',
       [
         'show',
-        `${github.pullRequests[0]?.head ?? ''}:skills/central/oak-alpha/references/diagram.png`,
+        `${github.pullRequests[0]?.head ?? ''}:skills/shared/oak-alpha/references/diagram.png`,
       ],
       { cwd: remote.remote, env: isolatedGitEnv },
     );
@@ -358,15 +358,15 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     editAlpha(repo.root);
     const remote = central();
     remote.commitToMain(
-      { 'skills/central/oak-alpha/references/guide.md': '# Alpha guide\n\nRewritten on main.\n' },
+      { 'skills/shared/oak-alpha/references/guide.md': '# Alpha guide\n\nRewritten on main.\n' },
       'docs: rewrite',
     );
     const github = fakeGitHub(remote);
     const result = await run(repo.root, github).promise;
     expect(result.conflicted).toBe(false);
     const head = github.pullRequests[0]?.head ?? '';
-    expect(remote.read(head, 'skills/central/oak-alpha/SKILL.md')).toContain('first.');
-    expect(remote.read(head, 'skills/central/oak-alpha/references/guide.md')).toContain(
+    expect(remote.read(head, 'skills/shared/oak-alpha/SKILL.md')).toContain('first.');
+    expect(remote.read(head, 'skills/shared/oak-alpha/references/guide.md')).toContain(
       'Rewritten on main.',
     );
   });
@@ -376,14 +376,14 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     editAlpha(repo.root);
     const remote = central();
     const onMain = readFileSync(
-      join(packageFixture, 'skills/central/oak-alpha/SKILL.md'),
+      join(packageFixture, 'skills/shared/oak-alpha/SKILL.md'),
       'utf8',
     ).replace(
       'Read [the guide](references/guide.md).',
       'Always read [the guide](references/guide.md).',
     );
     remote.commitToMain(
-      { 'skills/central/oak-alpha/SKILL.md': onMain },
+      { 'skills/shared/oak-alpha/SKILL.md': onMain },
       'docs: change the same line',
     );
     const github = fakeGitHub(remote);
@@ -393,7 +393,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     expect(github.pullRequests[0]?.body).toContain("This change didn't apply cleanly to `main`");
     const skill = remote.read(
       github.pullRequests[0]?.head ?? '',
-      'skills/central/oak-alpha/SKILL.md',
+      'skills/shared/oak-alpha/SKILL.md',
     );
     expect(skill).toMatch(/^<<<<<<< /m);
     expect(skill).toContain('first.');
@@ -404,7 +404,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     const repo = consumer();
     editAlpha(repo.root);
     const remote = central();
-    remote.commitToMain({ 'skills/central/oak-alpha': null }, 'feat!: remove oak-alpha');
+    remote.commitToMain({ 'skills/shared/oak-alpha': null }, 'feat!: remove oak-alpha');
     await expect(run(repo.root, fakeGitHub(remote)).promise).rejects.toThrow(
       "The change couldn't be applied to the central repository",
     );
@@ -508,7 +508,12 @@ describe('promote --new, 6.8', () => {
   });
 
   it.each([
-    ['no bundle is configured', { profiles: ['base'] }, 'owa-x', 'oakSkills names no bundle'],
+    [
+      'no bundle is configured',
+      { shared: { groups: ['base'] } },
+      'owa-x',
+      'oakSkills names no repo',
+    ],
     ['the name lacks the bundle prefix', undefined, 'oak-x', 'oak-x must start with "owa-"'],
     [
       'the name is already synced',
@@ -523,7 +528,10 @@ describe('promote --new, 6.8', () => {
       "There's no draft skill at .agents/skills/owa-missing/",
     ],
   ])('stops when %s', async (_label, oakSkills, name, message) => {
-    const repo = consumer(packageFixture, oakSkills ?? { profiles: ['base'], bundle: 'owa' });
+    const repo = consumer(
+      packageFixture,
+      oakSkills ?? { shared: { groups: ['base'] }, repo: 'owa' },
+    );
     writeTree(repo.root, { [`.agents/skills/${name}/notes.md`]: 'x' });
     if (name === 'owa-missing') removeTree(join(repo.root, '.agents/skills/owa-missing'));
     await expect(
@@ -542,7 +550,7 @@ describe('promote --new, 6.8', () => {
   it('stops when the synced skills need attention first', async () => {
     const repo = consumer();
     writeTree(repo.root, { '.agents/skills/owa-x/SKILL.md': skillText({ name: 'owa-x' }) });
-    setOakSkills(repo.root, { profiles: ['base', 'frontend'], bundle: 'owa' });
+    setOakSkills(repo.root, { shared: { groups: ['base', 'frontend'] }, repo: 'owa' });
     await expect(
       run(repo.root, fakeGitHub(central()), { name: 'owa-x', isNew: true }).promise,
     ).rejects.toThrow('The synced skills need attention before promoting a new one.');
@@ -564,13 +572,13 @@ describe('promote --new, 6.8', () => {
   });
 });
 
-describe('promote --new --bundle, the first skill of a new bundle', () => {
+describe('promote --new --repo, the first skill of a new bundle', () => {
   const draft = (repo: TempRepo, name = 'ora-lint') => {
     writeTree(repo.root, {
       [`.agents/skills/${name}/SKILL.md`]: skillText({ name }),
     });
   };
-  const noBundle = () => consumer(packageFixture, { profiles: ['base'] });
+  const noBundle = () => consumer(packageFixture, { shared: { groups: ['base'] } });
 
   it('proposes it under skills/repos/<code>/ with a CODEOWNERS line for the new folder', async () => {
     const repo = noBundle();
@@ -580,7 +588,7 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
     const result = await run(repo.root, github, {
       name: 'ora-lint',
       isNew: true,
-      bundle: 'ora',
+      repo: 'ora',
       message: 'Add lint guidance',
     }).promise;
     const head = github.pullRequests[0]?.head ?? '';
@@ -602,7 +610,7 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
       'chore: owners',
     );
     const github = fakeGitHub(remote);
-    await run(repo.root, github, { name: 'ora-lint', isNew: true, bundle: 'ora' }).promise;
+    await run(repo.root, github, { name: 'ora-lint', isNew: true, repo: 'ora' }).promise;
     expect(remote.read(github.pullRequests[0]?.head ?? '', '.github/CODEOWNERS')).toBe(
       '* @oaknational/skills-maintainers\n/skills/repos/ora/ @oaknational/skills-maintainers',
     );
@@ -617,23 +625,23 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
       'chore: words',
     );
     const github = fakeGitHub(remote);
-    await run(repo.root, github, { name: 'sbox-demo', isNew: true, bundle: 'sbox' }).promise;
+    await run(repo.root, github, { name: 'sbox-demo', isNew: true, repo: 'sbox' }).promise;
     expect(remote.read(github.pullRequests[0]?.head ?? '', 'cspell-words.txt')).toBe(
       ['agentsmd', 'sbox', 'zizmor'].join('\n'),
     );
     expect(github.pullRequests[0]?.body).toContain('It also added `sbox` to `cspell-words.txt`.');
   });
 
-  it('says to use --bundle when oakSkills names a bundle the installed package lacks', async () => {
+  it('says to use --repo when oakSkills names a bundle the installed package lacks', async () => {
     const repo = noBundle();
-    setOakSkills(repo.root, { profiles: ['base'], bundle: 'ora' });
+    setOakSkills(repo.root, { shared: { groups: ['base'] }, repo: 'ora' });
     draft(repo);
     await expect(
       run(repo.root, fakeGitHub(central()), { name: 'ora-lint', isNew: true }).promise,
     ).rejects.toThrow(
       expect.objectContaining({
-        message: 'oakSkills.bundle names "ora", which the installed package doesn\'t have yet.',
-        hint: 'To propose its first skill, remove oakSkills.bundle from package.json, then run promote --new with --bundle ora.',
+        message: 'oakSkills.repo is "ora", but the installed package has no bundle for it yet.',
+        hint: 'To propose its first skill, remove oakSkills.repo from package.json, then run promote --new with --repo ora.',
       }),
     );
   });
@@ -651,16 +659,16 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
   });
 
   it.each(['oak', 'longer', 'ORA', 'x', 'or4'])(
-    'rejects --bundle %s with the usage exit code',
+    'rejects --repo %s with the usage exit code',
     async (code) => {
       const repo = noBundle();
       draft(repo);
       await expect(
-        run(repo.root, fakeGitHub(central()), { name: 'ora-lint', isNew: true, bundle: code })
+        run(repo.root, fakeGitHub(central()), { name: 'ora-lint', isNew: true, repo: code })
           .promise,
       ).rejects.toThrow(
         expect.objectContaining({
-          message: `--bundle "${code}" isn't a repository code. Codes are two to four lowercase letters, such as "owa", and "oak" is reserved.`,
+          message: `--repo "${code}" isn't a repository code. Codes are two to four lowercase letters, such as "owa", and "oak" is reserved.`,
           exitCode: ExitCode.Usage,
         }),
       );
@@ -671,45 +679,45 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
     const repo = noBundle();
     draft(repo, 'owa-x');
     await expect(
-      run(repo.root, fakeGitHub(central()), { name: 'owa-x', isNew: true, bundle: 'owa' }).promise,
+      run(repo.root, fakeGitHub(central()), { name: 'owa-x', isNew: true, repo: 'owa' }).promise,
     ).rejects.toThrow(
       expect.objectContaining({
         message: 'The installed package already has the "owa" bundle.',
-        hint: expect.stringContaining('Set oakSkills.bundle to "owa"') as unknown,
+        hint: expect.stringContaining('Set oakSkills.repo to "owa"') as unknown,
       }),
     );
   });
 
-  it('stops when --bundle differs from the bundle oakSkills names', async () => {
+  it('stops when --repo differs from the bundle oakSkills names', async () => {
     const repo = consumer();
     draft(repo, 'ora-x');
     await expect(
-      run(repo.root, fakeGitHub(central()), { name: 'ora-x', isNew: true, bundle: 'ora' }).promise,
+      run(repo.root, fakeGitHub(central()), { name: 'ora-x', isNew: true, repo: 'ora' }).promise,
     ).rejects.toThrow(
       expect.objectContaining({
-        message: 'oakSkills already names the bundle "owa", so --bundle "ora" doesn\'t apply.',
+        message: 'oakSkills already names the repo "owa", so --repo "ora" doesn\'t apply.',
         exitCode: ExitCode.Usage,
       }),
     );
   });
 
-  it('accepts --bundle when it matches the bundle oakSkills names', async () => {
+  it('accepts --repo when it matches the bundle oakSkills names', async () => {
     const repo = consumer();
     draft(repo, 'owa-x');
     const github = fakeGitHub(central());
-    const result = await run(repo.root, github, { name: 'owa-x', isNew: true, bundle: 'owa' })
+    const result = await run(repo.root, github, { name: 'owa-x', isNew: true, repo: 'owa' })
       .promise;
     expect(result.newBundle).toBeUndefined();
     expect(github.pullRequests[0]?.body).toContain('A new skill.');
   });
 
-  it('suggests --bundle when oakSkills names no bundle', async () => {
+  it('suggests --repo when oakSkills names no bundle', async () => {
     const repo = noBundle();
     draft(repo);
     await expect(
       run(repo.root, fakeGitHub(central()), { name: 'ora-lint', isNew: true }).promise,
     ).rejects.toThrow(
-      expect.objectContaining({ hint: expect.stringContaining('pass --bundle') as unknown }),
+      expect.objectContaining({ hint: expect.stringContaining('pass --repo') as unknown }),
     );
   });
 
@@ -724,7 +732,7 @@ describe('promote --new --bundle, the first skill of a new bundle', () => {
       },
     });
     await expect(
-      run(repo.root, github, { name: 'ora-lint', isNew: true, bundle: 'ora' }).promise,
+      run(repo.root, github, { name: 'ora-lint', isNew: true, repo: 'ora' }).promise,
     ).rejects.toThrow('The central repository already has skills/repos/ora/ora-lint.');
   });
 });
@@ -783,7 +791,7 @@ describe('promote and files git ignores', () => {
 
     const result = await run(repo.root, github).promise;
     const head = github.pullRequests[0]?.head ?? '';
-    expect(remote.read(head, 'skills/central/oak-alpha/SKILL.md')).toContain('first.');
+    expect(remote.read(head, 'skills/shared/oak-alpha/SKILL.md')).toContain('first.');
     expect(filesOn(remote, head)).not.toContain('notes.local.md');
     expect(result.deletedIgnored).toEqual(['.agents/skills/oak-alpha/notes.local.md']);
     expect(existsSync(join(repo.root, '.agents/skills/oak-alpha/notes.local.md'))).toBe(false);
@@ -1011,7 +1019,7 @@ describe('promote helpers', () => {
       readFileSync(join(repoRoot, '.github/pull_request_template.md'), 'utf8'),
       {
         reason: 'Costs $& more than $1',
-        skillPath: 'skills/central/x',
+        skillPath: 'skills/shared/x',
         origin: 'o/r',
         note: '> [!NOTE]\n> Costs $& more than $1',
       },
@@ -1025,11 +1033,11 @@ describe('promote helpers', () => {
     expect(
       fillTemplate('# Our own template\n', {
         reason: 'Why',
-        skillPath: 'skills/central/x',
+        skillPath: 'skills/shared/x',
         origin: 'o/r',
         note: 'Note',
       }),
-    ).toBe('Note\n\nWhy\n\nSkill: skills/central/x\nOriginating-Repo: o/r\n\n# Our own template\n');
+    ).toBe('Note\n\nWhy\n\nSkill: skills/shared/x\nOriginating-Repo: o/r\n\n# Our own template\n');
     expect(
       fillTemplate('', { reason: 'Why', skillPath: 's', origin: 'o/r', note: undefined }),
     ).toBe('Why\n\nSkill: s\nOriginating-Repo: o/r\n\n');

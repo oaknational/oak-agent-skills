@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Profiles } from '../../../src/lib/validate/profiles.ts';
+import type { Groups } from '../../../src/lib/validate/groups.ts';
 import {
   checkReadmeTable,
   renderSkillsTable,
@@ -17,7 +17,7 @@ function skill(name: string, description: string, bundle?: string): CheckedSkill
     location: {
       name,
       bundle,
-      path: bundle === undefined ? `skills/central/${name}` : `skills/repos/${bundle}/${name}`,
+      path: bundle === undefined ? `skills/shared/${name}` : `skills/repos/${bundle}/${name}`,
     },
     frontmatter: {
       name,
@@ -29,44 +29,44 @@ function skill(name: string, description: string, bundle?: string): CheckedSkill
   };
 }
 
-const profiles: Profiles = {
+const groups: Groups = {
   version: 1,
-  profiles: {
+  groups: {
     base: { description: 'Everywhere', skills: ['oak-review'] },
     frontend: { description: 'Interfaces', skills: ['oak-a11y', 'oak-review'] },
   },
 };
 
 describe('renderSkillsTable', () => {
-  it('lists shared skills first, then bundles, with their profiles and descriptions', () => {
+  it('lists shared skills first, then bundles, with their groups and descriptions', () => {
     const table = renderSkillsTable(
       [
         skill('owa-routing', 'Routes.', 'owa'),
         skill('oak-review', 'Reviews | checks\nthings.'),
         skill('oak-a11y', 'Accessibility.'),
-        skill('oak-orphan', 'In no profile.'),
+        skill('oak-orphan', 'In no group.'),
         skill('oc-tokens', 'Tokens.', 'oc'),
         { ...skill('oak-broken', 'x'), frontmatter: undefined },
       ],
-      profiles,
+      groups,
     );
     expect(table).toBe(
       [
-        '| Skill | Profile or bundle | What it does |',
+        '| Skill | Group or bundle | What it does |',
         '| --- | --- | --- |',
-        '| [`oak-a11y`](../skills/central/oak-a11y/SKILL.md) | `frontend` | Accessibility. |',
-        '| [`oak-orphan`](../skills/central/oak-orphan/SKILL.md) |  | In no profile. |',
-        '| [`oak-review`](../skills/central/oak-review/SKILL.md) | `base`, `frontend` | Reviews \\| checks things. |',
+        '| [`oak-a11y`](../skills/shared/oak-a11y/SKILL.md) | `frontend` | Accessibility. |',
+        '| [`oak-orphan`](../skills/shared/oak-orphan/SKILL.md) |  | In no group. |',
+        '| [`oak-review`](../skills/shared/oak-review/SKILL.md) | `base`, `frontend` | Reviews \\| checks things. |',
         '| [`oc-tokens`](../skills/repos/oc/oc-tokens/SKILL.md) | The `oc` bundle | Tokens. |',
         '| [`owa-routing`](../skills/repos/owa/owa-routing/SKILL.md) | The `owa` bundle | Routes. |',
       ].join('\n'),
     );
   });
 
-  it('says when there are no skills, and copes with no profiles.json', () => {
+  it('says when there are no skills, and copes with no groups.json', () => {
     expect(renderSkillsTable([], undefined)).toBe('No skills have been published yet.');
     expect(renderSkillsTable([skill('oak-a', 'A.')], undefined)).toContain(
-      '| [`oak-a`](../skills/central/oak-a/SKILL.md) |  | A. |',
+      '| [`oak-a`](../skills/shared/oak-a/SKILL.md) |  | A. |',
     );
   });
 });
@@ -100,16 +100,16 @@ describe('checkReadmeTable', () => {
 
   it('passes an up-to-date table', () => {
     writeTree(root, {
-      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, profiles)}\n${TABLE_END}\n`,
+      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
     });
-    expect(checkReadmeTable(root, skills, profiles)).toEqual([]);
+    expect(checkReadmeTable(root, skills, groups)).toEqual([]);
   });
 
   it('fails when a skill was added without regenerating the table', () => {
     writeTree(root, {
-      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, profiles)}\n${TABLE_END}\n`,
+      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
     });
-    expect(checkReadmeTable(root, [...skills, skill('oak-new', 'New.')], profiles)).toEqual([
+    expect(checkReadmeTable(root, [...skills, skill('oak-new', 'New.')], groups)).toEqual([
       {
         file: 'docs/SKILLS_INDEX.md',
         message: 'has an out-of-date skills table. Run pnpm readme:skills.',
@@ -119,11 +119,11 @@ describe('checkReadmeTable', () => {
 
   it('fails without the markers', () => {
     writeTree(root, { 'docs/SKILLS_INDEX.md': '# Title\n' });
-    expect(checkReadmeTable(root, skills, profiles)[0]?.message).toMatch(/^has no skills table/);
+    expect(checkReadmeTable(root, skills, groups)[0]?.message).toMatch(/^has no skills table/);
   });
 
   it('fails without the skills index', () => {
-    expect(checkReadmeTable(root, skills, profiles)).toEqual([
+    expect(checkReadmeTable(root, skills, groups)).toEqual([
       { file: 'docs/SKILLS_INDEX.md', message: 'is missing' },
     ]);
   });
@@ -133,8 +133,8 @@ describe('checkReadmeTable', () => {
     const file = join(root, 'docs/SKILLS_INDEX.md');
     writeFileSync(
       file,
-      replaceSkillsTable(readFileSync(file, 'utf8'), renderSkillsTable(skills, profiles)) ?? '',
+      replaceSkillsTable(readFileSync(file, 'utf8'), renderSkillsTable(skills, groups)) ?? '',
     );
-    expect(checkReadmeTable(root, skills, profiles)).toEqual([]);
+    expect(checkReadmeTable(root, skills, groups)).toEqual([]);
   });
 });

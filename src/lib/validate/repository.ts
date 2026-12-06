@@ -6,7 +6,7 @@ import { checkDeprecations } from './deprecation.ts';
 import { checkDescriptionBudget } from './description-budget.ts';
 import type { DevDependencies } from './dev-dependencies.ts';
 import type { Problem } from './problem.ts';
-import { checkProfiles, type Profiles } from './profiles.ts';
+import { checkGroups, type Groups } from './groups.ts';
 import { checkReadmeTable } from './readme-table.ts';
 import type { SchemaName, SchemaValidator } from './schemas.ts';
 import { checkSkill, type CheckedSkill } from './skill-checks.ts';
@@ -14,7 +14,7 @@ import { checkUpdatedDates } from './updated-dates.ts';
 
 export interface ValidationResult {
   skills: CheckedSkill[];
-  profiles: Profiles | undefined;
+  groups: Groups | undefined;
   problems: Problem[];
 }
 
@@ -38,19 +38,19 @@ export function validateRepository(
     checkSkill(root, location, deps, validators.frontmatter),
   );
   const shared = skills.filter((s) => s.location.bundle === undefined).map((s) => s.location.name);
-  const profiles = checkProfiles(root, shared, validators.profiles);
+  const groups = checkGroups(root, shared, validators.groups);
   return {
     skills,
-    profiles: profiles.profiles,
+    groups: groups.groups,
     problems: [
       ...found.problems,
       ...skills.flatMap((skill) => skill.problems),
-      ...profiles.problems,
+      ...groups.problems,
       ...checkDeprecations(skills),
       ...checkDescriptionBudget(skills),
       ...checkUpdatedDates(root, skills, deps, env),
       ...checkCodeowners(root, bundleCodes(root)),
-      ...checkReadmeTable(root, skills, profiles.profiles),
+      ...checkReadmeTable(root, skills, groups.groups),
     ],
   };
 }

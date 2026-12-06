@@ -24,7 +24,7 @@ afterEach(() => {
 
 function consumer(
   fixture: FixtureName = 'single-package',
-  oakSkills: unknown = { profiles: ['base'] },
+  oakSkills: unknown = { shared: { groups: ['base'] } },
 ): TempRepo {
   const repo = createTempRepo(fixture);
   cleanups.push(repo.cleanup);
@@ -50,18 +50,18 @@ const read = (root: string, path: string) => readFileSync(join(root, path), 'utf
 
 describe('a first sync', () => {
   it('copies the skills, links them and writes the manifest', () => {
-    const { root } = consumer('single-package', { profiles: ['base'], bundle: 'owa' });
+    const { root } = consumer('single-package', { shared: { groups: ['base'] }, repo: 'owa' });
     const plan = sync(root);
     expect(plan.add.map((s) => s.name)).toEqual(['oak-alpha', 'oak-beta', 'owa-routing']);
     expect(read(root, '.agents/skills/oak-alpha/references/guide.md')).toBe(
-      read(packageFixture, 'skills/central/oak-alpha/references/guide.md'),
+      read(packageFixture, 'skills/shared/oak-alpha/references/guide.md'),
     );
     expect(readlinkSync(join(root, '.claude/skills/owa-routing'))).toBe(
       '../../.agents/skills/owa-routing',
     );
     expect(readManifest(root)).toMatchObject({
       package: { version: '1.2.3' },
-      config: { profiles: ['base'], bundle: 'owa', include: [], exclude: [] },
+      config: { groups: ['base'], repo: 'owa', include: [], exclude: [] },
       skills: { 'owa-routing': { source: 'skills/repos/owa/owa-routing' } },
     });
   });
@@ -84,7 +84,7 @@ describe('a first sync', () => {
   it('adopts a folder that already matches the package', () => {
     const { root } = consumer();
     writeTree(root, {
-      '.agents/skills/oak-beta/SKILL.md': read(packageFixture, 'skills/central/oak-beta/SKILL.md'),
+      '.agents/skills/oak-beta/SKILL.md': read(packageFixture, 'skills/shared/oak-beta/SKILL.md'),
     });
     const plan = sync(root);
     expect(plan).toMatchObject({ unchanged: ['oak-beta'], conflicts: [] });
@@ -105,7 +105,10 @@ describe('running sync again', () => {
   });
 
   it('plans exactly what it then does: a dry run and a real run agree', () => {
-    const { root } = consumer('single-package', { profiles: ['base', 'frontend'], bundle: 'oc' });
+    const { root } = consumer('single-package', {
+      shared: { groups: ['base', 'frontend'] },
+      repo: 'oc',
+    });
     const dryRun = planSync(root, packageFixture);
     expect(existsSync(join(root, '.agents'))).toBe(false);
     const real = sync(root);
@@ -120,8 +123,8 @@ describe('changes between syncs', () => {
     sync(root);
     const pkg = packageCopy();
     writeFileSync(
-      join(pkg, 'skills/central/oak-beta/SKILL.md'),
-      `${read(pkg, 'skills/central/oak-beta/SKILL.md')}\nMore.\n`,
+      join(pkg, 'skills/shared/oak-beta/SKILL.md'),
+      `${read(pkg, 'skills/shared/oak-beta/SKILL.md')}\nMore.\n`,
     );
     setPackageVersion(pkg, '1.3.0');
     const plan = sync(root, pkg);
@@ -145,9 +148,9 @@ describe('changes between syncs', () => {
   });
 
   it('removes skills and links that are no longer subscribed', () => {
-    const { root } = consumer('single-package', { profiles: ['base'], bundle: 'owa' });
+    const { root } = consumer('single-package', { shared: { groups: ['base'] }, repo: 'owa' });
     sync(root);
-    setOakSkills(root, { profiles: ['base'], exclude: ['oak-beta'] });
+    setOakSkills(root, { shared: { groups: ['base'], exclude: ['oak-beta'] } });
     const plan = sync(root);
     expect(plan.remove).toEqual(['oak-beta', 'owa-routing']);
     expect(plan.links.remove).toEqual(['oak-beta', 'owa-routing']);
@@ -160,7 +163,7 @@ describe('changes between syncs', () => {
     const { root } = consumer();
     sync(root);
     removeTree(join(root, '.agents/skills/oak-beta'));
-    setOakSkills(root, { profiles: [], include: ['oak-alpha'] });
+    setOakSkills(root, { shared: { groups: [], include: ['oak-alpha'] } });
     expect(sync(root).remove).toEqual([]);
   });
 
@@ -176,7 +179,7 @@ describe('changes between syncs', () => {
       '.agents/skills/oak-alpha/notes.md',
     ]);
     expect(read(root, '.agents/skills/oak-alpha/SKILL.md')).toBe(
-      read(packageFixture, 'skills/central/oak-alpha/SKILL.md'),
+      read(packageFixture, 'skills/shared/oak-alpha/SKILL.md'),
     );
     expect(existsSync(join(root, '.agents/skills/oak-alpha/notes.md'))).toBe(false);
   });
@@ -185,7 +188,7 @@ describe('changes between syncs', () => {
     const { root } = consumer();
     sync(root);
     writeFileSync(join(root, '.agents/skills/oak-beta/SKILL.md'), 'edited locally');
-    setOakSkills(root, { profiles: ['base'], exclude: ['oak-beta'] });
+    setOakSkills(root, { shared: { groups: ['base'], exclude: ['oak-beta'] } });
     expect(sync(root).replacedEdits).toEqual(['.agents/skills/oak-beta/SKILL.md']);
   });
 });
@@ -292,7 +295,7 @@ describe('files git ignores', () => {
     const { root } = consumer();
     sync(root);
     writeTree(root, { '.gitignore': '*.local\n', '.agents/skills/oak-beta/notes.local': 'x' });
-    setOakSkills(root, { profiles: ['base'], exclude: ['oak-beta'] });
+    setOakSkills(root, { shared: { groups: ['base'], exclude: ['oak-beta'] } });
     const plan = sync(root);
     expect(plan).toMatchObject({
       remove: ['oak-beta'],
@@ -313,7 +316,7 @@ describe('a link inside a skill', () => {
     expect(plan.replacedEdits).toEqual(['.agents/skills/oak-alpha/extra.md']);
     expect(existsSync(join(root, '.agents/skills/oak-alpha/extra.md'))).toBe(false);
     expect(read(root, '.agents/skills/oak-alpha/SKILL.md')).toBe(
-      read(packageFixture, 'skills/central/oak-alpha/SKILL.md'),
+      read(packageFixture, 'skills/shared/oak-alpha/SKILL.md'),
     );
   });
 });
@@ -345,7 +348,7 @@ describe('folders outside .agents/skills/', () => {
     sync(root);
     writeTree(root, { 'src/keep.ts': 'export {};\n' });
     const manifest = JSON.parse(read(root, MANIFEST_PATH)) as { skills: Record<string, unknown> };
-    manifest.skills['../../src'] = { source: 'skills/central/oak-alpha', files: {} };
+    manifest.skills['../../src'] = { source: 'skills/shared/oak-alpha', files: {} };
     writeFileSync(join(root, MANIFEST_PATH), JSON.stringify(manifest));
     expect(() => planSync(root, packageFixture)).toThrow(
       expect.objectContaining({ exitCode: ExitCode.Configuration }),

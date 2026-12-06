@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "profiles": {
+  "groups": {
     "base": {
       "description": "Skills for every repository",
       "skills": ["oak-example"]

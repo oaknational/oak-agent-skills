@@ -13,13 +13,13 @@ describe('scripts/readme-skills-table.ts', () => {
     const repo = createTempRepo('central-repo');
     try {
       writeTree(repo.root, {
-        'skills/central/oak-new/SKILL.md': skillText({
+        'skills/shared/oak-new/SKILL.md': skillText({
           name: 'oak-new',
           description: 'A new skill.',
         }),
-        'skills/profiles.json': JSON.stringify({
+        'skills/shared/groups.json': JSON.stringify({
           version: 1,
-          profiles: {
+          groups: {
             base: { description: 'Every repository', skills: ['oak-example', 'oak-new'] },
           },
         }),
@@ -28,7 +28,7 @@ describe('scripts/readme-skills-table.ts', () => {
       expect(result.stdout).toBe('Updated the skills table in docs/SKILLS_INDEX.md.\n');
       expect(result.status).toBe(0);
       expect(readFileSync(join(repo.root, 'docs/SKILLS_INDEX.md'), 'utf8')).toContain(
-        '| [`oak-new`](../skills/central/oak-new/SKILL.md) | `base` | A new skill. |',
+        '| [`oak-new`](../skills/shared/oak-new/SKILL.md) | `base` | A new skill. |',
       );
     } finally {
       repo.cleanup();

@@ -28,7 +28,7 @@ function central(): TempRepo {
   const repo = createTempRepo('central-repo');
   cleanups.push(repo.cleanup);
   writeTree(repo.root, {
-    'skills/central/oak-other/SKILL.md': skillText({ name: 'oak-other' }),
+    'skills/shared/oak-other/SKILL.md': skillText({ name: 'oak-other' }),
     'skills/repos/owa/owa-routing/SKILL.md': skillText({ name: 'owa-routing' }),
   });
   repo.git('add', '--all');
@@ -57,9 +57,9 @@ function choose(root: string, event: string): string[] {
 describe('the skill scan', () => {
   it('scans every skill on the weekly run', () => {
     expect(choose(central().root, 'schedule')).toEqual([
-      'skills/central/oak-example',
-      'skills/central/oak-other',
       'skills/repos/owa/owa-routing',
+      'skills/shared/oak-example',
+      'skills/shared/oak-other',
     ]);
   });
 
@@ -73,15 +73,15 @@ describe('the skill scan', () => {
     const repo = central();
     repo.git('switch', '--quiet', '--create', 'feature');
     writeTree(repo.root, {
-      'skills/central/oak-example/references/guide.md': '# Changed\n',
+      'skills/shared/oak-example/references/guide.md': '# Changed\n',
       'skills/repos/owa/owa-new/SKILL.md': skillText({ name: 'owa-new' }),
     });
-    repo.git('rm', '--quiet', '-r', 'skills/central/oak-other');
+    repo.git('rm', '--quiet', '-r', 'skills/shared/oak-other');
     repo.git('add', '--all');
     repo.git('commit', '--quiet', '--message', 'feat: changes');
     expect(choose(repo.root, 'pull_request')).toEqual([
-      'skills/central/oak-example',
       'skills/repos/owa/owa-new',
+      'skills/shared/oak-example',
     ]);
   });
 

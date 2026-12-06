@@ -14,7 +14,7 @@ const script = join(repoRoot, 'scripts/check-package.ts');
 
 function packed(overrides: Partial<PackedPackage> = {}): PackedPackage {
   return {
-    files: [...REQUIRED_FILES, 'README.md', 'LICENSE', 'skills/central/oak-example/SKILL.md'],
+    files: [...REQUIRED_FILES, 'README.md', 'LICENSE', 'skills/shared/oak-example/SKILL.md'],
     manifest: { name: '@oaknational/oak-agent-skills', scripts: { build: 'tsc' } },
     read: () => 'Ordinary text.',
     ...overrides,
@@ -73,7 +73,7 @@ describe('checkPackage', () => {
 
 describe('checkCodeowners', () => {
   it('fails an owner line naming the placeholder team', () => {
-    expect(checkCodeowners('/skills/central/ @oaknational/todo-engineers-team\n')).toEqual([
+    expect(checkCodeowners('/skills/shared/ @oaknational/todo-engineers-team\n')).toEqual([
       '.github/CODEOWNERS still names the placeholder team "todo-engineers-team". Replace it with the real team.',
     ]);
   });
@@ -81,7 +81,7 @@ describe('checkCodeowners', () => {
   it('ignores the placeholder in a comment', () => {
     expect(
       checkCodeowners(
-        '# todo-engineers-team was a placeholder.\n/skills/central/ @oaknational/engineers\n',
+        '# todo-engineers-team was a placeholder.\n/skills/shared/ @oaknational/engineers\n',
       ),
     ).toEqual([]);
   });
@@ -133,7 +133,7 @@ describe('scripts/check-package.ts', () => {
         'package/package.json': JSON.stringify({ name: 'x', scripts: { postinstall: 'x' } }),
         'package/docs/notes.md': 'Notes.',
       },
-      '/skills/central/ @oaknational/todo-engineers-team\n',
+      '/skills/shared/ @oaknational/todo-engineers-team\n',
     );
     expect(result.stderr).toBe(
       [

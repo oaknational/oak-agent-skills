@@ -9,7 +9,7 @@ export const PACKAGE_DIR = fileURLToPath(new URL('../../', import.meta.url));
 export interface Catalogue {
   // The package folder the skills were read from.
   dir: string;
-  profiles: Map<string, string[]>;
+  groups: Map<string, string[]>;
   shared: Set<string>;
   bundles: Map<string, string[]>;
 }
@@ -22,22 +22,22 @@ function folders(dir: string): string[] {
     .sort();
 }
 
-// Reads the skills the package ships: skills/profiles.json, skills/central/ and skills/repos/.
+// Reads the skills the package ships: skills/shared/groups.json, skills/shared/ and skills/repos/.
 export function readCatalogue(dir: string = PACKAGE_DIR): Catalogue {
-  const profilesFile = join(dir, 'skills/profiles.json');
-  if (!existsSync(profilesFile)) {
+  const groupsFile = join(dir, 'skills/shared/groups.json');
+  if (!existsSync(groupsFile)) {
     throw new OakSkillsError(
-      `The installed package has no skills/profiles.json at ${profilesFile}.`,
+      `The installed package has no skills/shared/groups.json at ${groupsFile}.`,
       {
         hint: 'Reinstall @oaknational/oak-agent-skills.',
       },
     );
   }
-  const parsed = JSON.parse(readFileSync(profilesFile, 'utf8')) as {
-    profiles?: Record<string, { skills?: string[] }>;
+  const parsed = JSON.parse(readFileSync(groupsFile, 'utf8')) as {
+    groups?: Record<string, { skills?: string[] }>;
   };
-  const profiles = new Map(
-    Object.entries(parsed.profiles ?? {}).map(([name, profile]) => [name, profile.skills ?? []]),
+  const groups = new Map(
+    Object.entries(parsed.groups ?? {}).map(([name, group]) => [name, group.skills ?? []]),
   );
   const bundles = new Map(
     folders(join(dir, 'skills/repos')).map((code) => [
@@ -45,5 +45,5 @@ export function readCatalogue(dir: string = PACKAGE_DIR): Catalogue {
       folders(join(dir, 'skills/repos', code)),
     ]),
   );
-  return { dir, profiles, shared: new Set(folders(join(dir, 'skills/central'))), bundles };
+  return { dir, groups, shared: new Set(folders(join(dir, 'skills/shared'))), bundles };
 }

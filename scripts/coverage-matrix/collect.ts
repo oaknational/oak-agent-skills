@@ -2,7 +2,7 @@ import { parse } from 'yaml';
 import { PACKAGE_NAME, readDependabot, readReleaseAge } from '../../src/lib/settings-files.ts';
 import type { Api } from './api.ts';
 
-// Packages that mean a repository renders an interface, so it should have the frontend profile.
+// Packages that mean a repository renders an interface, so it should have the frontend group.
 export const UI_FRAMEWORKS = [
   'react',
   'react-dom',
@@ -28,8 +28,8 @@ export interface Row {
   version: string | undefined;
   // The version the committed skills were synced from, from the manifest.
   syncedVersion: string | undefined;
-  profiles: string[];
-  bundle: string | undefined;
+  groups: string[];
+  repo: string | undefined;
   skills: number | undefined;
   // The open Dependabot pull request updating the package, and how many days it has been open.
   openUpdate: { number: number; days: number } | undefined;
@@ -128,9 +128,13 @@ export async function collect(api: Api, options: Options): Promise<Row[]> {
     if (lockText === undefined) flags.push('No pnpm-lock.yaml');
     else lock = readLockfile(name, lockText);
 
-    const oakSkills = (packageJson.oakSkills ?? {}) as { profiles?: unknown; bundle?: unknown };
-    const profiles = Array.isArray(oakSkills.profiles) ? oakSkills.profiles.map(String) : [];
-    const bundle = typeof oakSkills.bundle === 'string' ? oakSkills.bundle : undefined;
+    const oakSkills = (packageJson.oakSkills ?? {}) as {
+      shared?: { groups?: unknown } | null;
+      repo?: unknown;
+    };
+    const listedGroups = oakSkills.shared?.groups;
+    const groups = Array.isArray(listedGroups) ? listedGroups.map(String) : [];
+    const repo = typeof oakSkills.repo === 'string' ? oakSkills.repo : undefined;
     let manifest: { package?: { version?: string }; skills?: Record<string, unknown> } | undefined;
     try {
       manifest =
@@ -140,8 +144,8 @@ export async function collect(api: Api, options: Options): Promise<Row[]> {
     }
 
     const ui = UI_FRAMEWORKS.filter((framework) => lock.dependencies.has(framework));
-    if (ui.length > 0 && !profiles.includes('frontend')) {
-      flags.push(`Uses ${ui.join(', ')} but not the frontend profile`);
+    if (ui.length > 0 && !groups.includes('frontend')) {
+      flags.push(`Uses ${ui.join(', ')} but not the frontend group`);
     }
     if (workspaceText !== undefined) {
       const releaseAge = readReleaseAge(workspaceText);
@@ -170,8 +174,8 @@ export async function collect(api: Api, options: Options): Promise<Row[]> {
       repository: name,
       version: lock.version,
       syncedVersion: manifest?.package?.version,
-      profiles,
-      bundle,
+      groups,
+      repo,
       skills: manifest?.skills === undefined ? undefined : Object.keys(manifest.skills).length,
       openUpdate:
         open === undefined
@@ -184,17 +188,17 @@ export async function collect(api: Api, options: Options): Promise<Row[]> {
   }
 
   // A bundle belongs to one repository, so two claiming the same one is a mistake.
-  const byBundle = new Map<string, string[]>();
+  const byRepo = new Map<string, string[]>();
   for (const row of rows) {
-    if (row.bundle !== undefined)
-      byBundle.set(row.bundle, [...(byBundle.get(row.bundle) ?? []), row.repository]);
+    if (row.repo !== undefined)
+      byRepo.set(row.repo, [...(byRepo.get(row.repo) ?? []), row.repository]);
   }
   for (const row of rows) {
-    const sharing = (row.bundle === undefined ? [] : (byBundle.get(row.bundle) ?? [])).filter(
+    const sharing = (row.repo === undefined ? [] : (byRepo.get(row.repo) ?? [])).filter(
       (other) => other !== row.repository,
     );
     if (sharing.length > 0)
-      row.flags.push(`Bundle "${String(row.bundle)}" is also claimed by ${sharing.join(', ')}`);
+      row.flags.push(`Repo "${String(row.repo)}" is also claimed by ${sharing.join(', ')}`);
   }
   return rows;
 }

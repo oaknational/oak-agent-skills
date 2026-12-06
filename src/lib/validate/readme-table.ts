@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import type { Problem } from './problem.ts';
-import type { Profiles } from './profiles.ts';
+import type { Groups } from './groups.ts';
 import type { CheckedSkill } from './skill-checks.ts';
 
 export const SKILLS_INDEX_PATH = 'docs/SKILLS_INDEX.md';
@@ -15,7 +15,7 @@ function cell(text: string): string {
 
 export function renderSkillsTable(
   skills: readonly CheckedSkill[],
-  profiles: Profiles | undefined,
+  groups: Groups | undefined,
 ): string {
   const rows = skills
     .filter((skill) => skill.frontmatter !== undefined)
@@ -27,8 +27,8 @@ export function renderSkillsTable(
     .map(({ location, frontmatter }) => {
       const appliesTo =
         location.bundle === undefined
-          ? Object.entries(profiles?.profiles ?? {})
-              .filter(([, profile]) => profile.skills.includes(location.name))
+          ? Object.entries(groups?.groups ?? {})
+              .filter(([, group]) => group.skills.includes(location.name))
               .map(([name]) => `\`${name}\``)
               .join(', ')
           : `The \`${location.bundle}\` bundle`;
@@ -36,15 +36,13 @@ export function renderSkillsTable(
       return `| [\`${location.name}\`](${link}) | ${appliesTo} | ${cell(frontmatter?.description ?? '')} |`;
     });
   if (rows.length === 0) return 'No skills have been published yet.';
-  return ['| Skill | Profile or bundle | What it does |', '| --- | --- | --- |', ...rows].join(
-    '\n',
-  );
+  return ['| Skill | Group or bundle | What it does |', '| --- | --- | --- |', ...rows].join('\n');
 }
 
 export function checkReadmeTable(
   root: string,
   skills: readonly CheckedSkill[],
-  profiles: Profiles | undefined,
+  groups: Groups | undefined,
 ): Problem[] {
   const file = join(root, SKILLS_INDEX_PATH);
   if (!existsSync(file)) return [{ file: SKILLS_INDEX_PATH, message: 'is missing' }];
@@ -60,7 +58,7 @@ export function checkReadmeTable(
     ];
   }
   const current = text.slice(start + TABLE_START.length, end).trim();
-  if (current !== renderSkillsTable(skills, profiles)) {
+  if (current !== renderSkillsTable(skills, groups)) {
     return [
       { file: SKILLS_INDEX_PATH, message: `has an out-of-date skills table. Run ${REGENERATE}.` },
     ];

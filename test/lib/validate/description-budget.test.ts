@@ -11,7 +11,7 @@ function skill(name: string, descriptionLength: number, bundle?: string): Checke
     location: {
       name,
       bundle,
-      path: bundle === undefined ? `skills/central/${name}` : `skills/repos/${bundle}/${name}`,
+      path: bundle === undefined ? `skills/shared/${name}` : `skills/repos/${bundle}/${name}`,
     },
     frontmatter: {
       name,
@@ -39,7 +39,7 @@ describe('checkDescriptionBudget', () => {
   it('fails when the shared skills alone are over budget', () => {
     expect(checkDescriptionBudget([skill('oak-a', perCopy), skill('oak-b', 1)])).toEqual([
       {
-        file: 'skills/central',
+        file: 'skills/shared',
         message: `The shared skills have descriptions totalling ${String(perCopy + 1)} characters, listed 2 times: ${String(DESCRIPTION_BUDGET + 2)}, over the budget of ${String(DESCRIPTION_BUDGET)}. Shorten descriptions, or merge skills that do the same kind of task.`,
       },
     ]);

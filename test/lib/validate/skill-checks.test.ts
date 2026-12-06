@@ -35,7 +35,7 @@ function location(name: string, bundle?: string): SkillLocation {
   return {
     name,
     bundle,
-    path: bundle === undefined ? `skills/central/${name}` : `skills/repos/${bundle}/${name}`,
+    path: bundle === undefined ? `skills/shared/${name}` : `skills/repos/${bundle}/${name}`,
   };
 }
 
@@ -70,7 +70,7 @@ describe('names and prefixes', () => {
   it('requires the folder name to match the name', () => {
     expect(messages(location('oak-example'), { 'SKILL.md': skill({ name: 'oak-other' }) })).toEqual(
       [
-        'skills/central/oak-example/SKILL.md: is named "oak-other", but its folder is "oak-example". They must match.',
+        'skills/shared/oak-example/SKILL.md: is named "oak-other", but its folder is "oak-example". They must match.',
       ],
     );
   });
@@ -78,9 +78,7 @@ describe('names and prefixes', () => {
   it('requires shared skills to start with oak-', () => {
     expect(
       messages(location('code-review'), { 'SKILL.md': skill({ name: 'code-review' }) }),
-    ).toEqual([
-      'skills/central/code-review: is a shared skill, so its name must start with "oak-"',
-    ]);
+    ).toEqual(['skills/shared/code-review: is a shared skill, so its name must start with "oak-"']);
   });
 
   it('accepts a bundle skill with its repository code', () => {
@@ -101,7 +99,7 @@ describe('names and prefixes', () => {
     'rejects the name %s, which Claude Code reserves',
     (name) => {
       expect(messages(location(name), { 'SKILL.md': skill({ name }) })).toContain(
-        `skills/central/${name}: uses the name "${name}", which Claude Code reserves`,
+        `skills/shared/${name}: uses the name "${name}", which Claude Code reserves`,
       );
     },
   );
@@ -121,7 +119,7 @@ describe('body length', () => {
     expect(
       messages(location('oak-example'), { 'SKILL.md': skill({ body: body(MAX_BODY_LINES - 1) }) }),
     ).toEqual([
-      `skills/central/oak-example/SKILL.md: has a body of ${String(MAX_BODY_LINES)} lines. Keep it under ${String(MAX_BODY_LINES)}, with detail in references/.`,
+      `skills/shared/oak-example/SKILL.md: has a body of ${String(MAX_BODY_LINES)} lines. Keep it under ${String(MAX_BODY_LINES)}, with detail in references/.`,
     ]);
   });
 });
@@ -151,19 +149,19 @@ describe('file references', () => {
 
   it('rejects a link to a missing file', () => {
     expect(withBody('Read [this](references/missing.md).')).toEqual([
-      "skills/central/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
+      "skills/shared/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
     ]);
   });
 
   it('rejects a reference-style link to a missing file', () => {
     expect(withBody('[guide]: references/missing.md')).toEqual([
-      "skills/central/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
+      "skills/shared/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
     ]);
   });
 
   it('rejects a path in code that does not exist', () => {
     expect(withBody('See `references/missing.md`.')).toEqual([
-      "skills/central/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
+      "skills/shared/oak-example/SKILL.md:10: refers to references/missing.md, which doesn't exist",
     ]);
   });
 
@@ -171,7 +169,7 @@ describe('file references', () => {
     'rejects a link outside the skill: %s',
     (target) => {
       expect(withBody(`Read [this](${target}).`)).toEqual([
-        `skills/central/oak-example/SKILL.md:10: refers to ${target}, which is outside the skill. A synced skill only has its own files.`,
+        `skills/shared/oak-example/SKILL.md:10: refers to ${target}, which is outside the skill. A synced skill only has its own files.`,
       ]);
     },
   );
@@ -186,7 +184,7 @@ describe('file references', () => {
         'references/guide.md': '[back](../SKILL.md) [missing](./other.md)',
       }),
     ).toEqual([
-      "skills/central/oak-example/references/guide.md:1: refers to ./other.md, which doesn't exist",
+      "skills/shared/oak-example/references/guide.md:1: refers to ./other.md, which doesn't exist",
     ]);
   });
 
@@ -204,13 +202,13 @@ describe('shell commands Claude Code would run', () => {
     ['after whitespace', 'Run !`git status` now.'],
   ])('rejects the inline form %s', (_label, line) => {
     expect(withBody(line)).toEqual([
-      'skills/central/oak-example/SKILL.md:10: uses the !`command` syntax, which Claude Code runs as a shell command before the skill reaches the model',
+      'skills/shared/oak-example/SKILL.md:10: uses the !`command` syntax, which Claude Code runs as a shell command before the skill reaches the model',
     ]);
   });
 
   it.each(['```!', '~~~!', '  ````!'])('rejects a code block opened with %s', (fence) => {
     expect(withBody(`${fence}\ngit status\n\`\`\``)).toContain(
-      'skills/central/oak-example/SKILL.md:10: opens a code block with "!", which Claude Code runs as a shell command before the skill reaches the model',
+      'skills/shared/oak-example/SKILL.md:10: opens a code block with "!", which Claude Code runs as a shell command before the skill reaches the model',
     );
   });
 
@@ -229,7 +227,7 @@ describe('folder contents', () => {
         'extra/.claude-plugin/plugin.json': '{}',
       }),
     ).toEqual([
-      'skills/central/oak-example/extra/.claude-plugin: would make Claude Code load the skill as a plugin. Skills must not contain .claude-plugin/.',
+      'skills/shared/oak-example/extra/.claude-plugin: would make Claude Code load the skill as a plugin. Skills must not contain .claude-plugin/.',
     ]);
   });
 
@@ -238,7 +236,7 @@ describe('folder contents', () => {
     writeTree(join(root, loc.path), { 'SKILL.md': skill() });
     mkdirSync(join(root, loc.path, '.claude-plugin'));
     expect(checkSkill(root, loc, deps, validateFrontmatter).problems.map((p) => p.file)).toEqual([
-      'skills/central/oak-example/.claude-plugin',
+      'skills/shared/oak-example/.claude-plugin',
     ]);
   });
 
@@ -248,7 +246,7 @@ describe('folder contents', () => {
     symlinkSync('/etc/hosts', join(root, loc.path, 'hosts'));
     expect(checkSkill(root, loc, deps, validateFrontmatter).problems).toEqual([
       {
-        file: 'skills/central/oak-example/hosts',
+        file: 'skills/shared/oak-example/hosts',
         message: 'is a symlink or special file. Skills may hold only ordinary files and folders.',
       },
     ]);
@@ -267,7 +265,7 @@ describe('frontmatter', () => {
     ['unclosed frontmatter', '---\nname: oak-example\n\n# Heading\n'],
   ])('rejects %s', (_label, text) => {
     expect(messages(location('oak-example'), { 'SKILL.md': text })).toEqual([
-      'skills/central/oak-example/SKILL.md: must start with YAML frontmatter between two --- lines',
+      'skills/shared/oak-example/SKILL.md: must start with YAML frontmatter between two --- lines',
     ]);
   });
 
@@ -275,7 +273,7 @@ describe('frontmatter', () => {
     const result = messages(location('oak-example'), { 'SKILL.md': '---\nname: [oak\n---\n# x\n' });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatch(
-      /^skills\/central\/oak-example\/SKILL.md: has frontmatter that isn't valid YAML: /,
+      /^skills\/shared\/oak-example\/SKILL.md: has frontmatter that isn't valid YAML: /,
     );
   });
 
@@ -307,7 +305,7 @@ describe('frontmatter', () => {
           }),
         }),
       ).toEqual([
-        `skills/central/oak-example/SKILL.md: has metadata.updated "${date}", which isn't a real date`,
+        `skills/shared/oak-example/SKILL.md: has metadata.updated "${date}", which isn't a real date`,
       ]);
     },
   );

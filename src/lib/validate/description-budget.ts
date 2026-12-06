@@ -31,7 +31,7 @@ export function checkDescriptionBudget(skills: readonly CheckedSkill[]): Problem
       });
     }
   };
-  check('The shared skills', 'skills/central', shared);
+  check('The shared skills', 'skills/shared', shared);
   for (const [bundle, total] of [...bundles].sort(([a], [b]) => (a < b ? -1 : 1))) {
     check(`The shared skills and the ${bundle} bundle`, `skills/repos/${bundle}`, shared + total);
   }

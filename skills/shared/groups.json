@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "profiles": {
+  "groups": {
     "base": {
       "description": "Universal SDLC skills for every repository",
       "skills": [

@@ -4,10 +4,10 @@ import { packageFixture, repoRoot } from '../helpers/paths.ts';
 import { makeTempDir, removeTree, writeTree } from '../helpers/tree.ts';
 
 describe('readCatalogue', () => {
-  it("reads the package's profiles, shared skills and bundles", () => {
+  it("reads the package's groups, shared skills and bundles", () => {
     const catalogue = readCatalogue(packageFixture);
     expect(catalogue.dir).toBe(packageFixture);
-    expect(Object.fromEntries(catalogue.profiles)).toEqual({
+    expect(Object.fromEntries(catalogue.groups)).toEqual({
       base: ['oak-alpha', 'oak-beta'],
       frontend: ['oak-gamma'],
     });
@@ -22,12 +22,12 @@ describe('readCatalogue', () => {
     expect(PACKAGE_DIR).toBe(repoRoot);
   });
 
-  it('copes with a package that has no skills folders or profile skills', () => {
+  it('copes with a package that has no skills folders or group skills', () => {
     const dir = makeTempDir('catalogue');
     try {
-      writeTree(dir, { 'skills/profiles.json': '{"version":1,"profiles":{"empty":{}}}' });
+      writeTree(dir, { 'skills/shared/groups.json': '{"version":1,"groups":{"empty":{}}}' });
       const catalogue = readCatalogue(dir);
-      expect(Object.fromEntries(catalogue.profiles)).toEqual({ empty: [] });
+      expect(Object.fromEntries(catalogue.groups)).toEqual({ empty: [] });
       expect(catalogue.shared.size).toBe(0);
       expect(catalogue.bundles.size).toBe(0);
     } finally {
@@ -35,20 +35,35 @@ describe('readCatalogue', () => {
     }
   });
 
-  it('copes with a profiles.json that has no profiles', () => {
+  it("doesn't count a README in skills/repos/ as a bundle", () => {
     const dir = makeTempDir('catalogue');
     try {
-      writeTree(dir, { 'skills/profiles.json': '{"version":1}' });
-      expect(readCatalogue(dir).profiles.size).toBe(0);
+      writeTree(dir, {
+        'skills/shared/groups.json': '{"version":1}',
+        'skills/repos/README.md': '',
+      });
+      expect(readCatalogue(dir).bundles.size).toBe(0);
     } finally {
       removeTree(dir);
     }
   });
 
-  it('explains when the package has no profiles.json', () => {
+  it('copes with a groups.json that has no groups', () => {
     const dir = makeTempDir('catalogue');
     try {
-      expect(() => readCatalogue(dir)).toThrow('The installed package has no skills/profiles.json');
+      writeTree(dir, { 'skills/shared/groups.json': '{"version":1}' });
+      expect(readCatalogue(dir).groups.size).toBe(0);
+    } finally {
+      removeTree(dir);
+    }
+  });
+
+  it('explains when the package has no groups.json', () => {
+    const dir = makeTempDir('catalogue');
+    try {
+      expect(() => readCatalogue(dir)).toThrow(
+        'The installed package has no skills/shared/groups.json',
+      );
     } finally {
       removeTree(dir);
     }

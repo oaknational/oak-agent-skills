@@ -4,8 +4,8 @@ import { ExitCode } from './exit-codes.ts';
 
 // The oakSkills settings in a consuming repository's root package.json.
 export interface OakSkillsConfig {
-  profiles: string[];
-  bundle: string | undefined;
+  groups: string[];
+  repo: string | undefined;
   include: string[];
   exclude: string[];
 }
@@ -30,6 +30,8 @@ function configError(problems: string[]): OakSkillsError {
   );
 }
 
+const SHARED_SETTINGS = ['groups', 'include', 'exclude'];
+
 function stringList(value: unknown, field: string, problems: string[]): string[] {
   if (value === undefined) return [];
   if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
@@ -49,16 +51,25 @@ export function readOakSkillsConfig(packageJson: Record<string, unknown>): OakSk
     throw configError(['must be an object']);
   }
   const problems: string[] = [];
-  const { profiles, bundle, include, exclude, ...rest } = raw as Record<string, unknown>;
+  const { shared, repo, ...rest } = raw as Record<string, unknown>;
   for (const key of Object.keys(rest)) problems.push(`"${key}" isn't a setting oak-skills knows`);
-  if (bundle !== undefined && bundle !== null && typeof bundle !== 'string') {
-    problems.push('bundle must be a repository code, such as "owa"');
+  if (repo !== undefined && repo !== null && typeof repo !== 'string') {
+    problems.push('repo must be a repository code, such as "owa"');
+  }
+  let sharedSettings: Record<string, unknown> = {};
+  if (typeof shared === 'object' && shared !== null && !Array.isArray(shared)) {
+    sharedSettings = shared as Record<string, unknown>;
+    for (const key of Object.keys(sharedSettings).filter((k) => !SHARED_SETTINGS.includes(k))) {
+      problems.push(`"shared.${key}" isn't a setting oak-skills knows`);
+    }
+  } else if (shared !== undefined) {
+    problems.push('shared must be an object');
   }
   const config: OakSkillsConfig = {
-    profiles: stringList(profiles, 'profiles', problems),
-    bundle: typeof bundle === 'string' ? bundle : undefined,
-    include: stringList(include, 'include', problems),
-    exclude: stringList(exclude, 'exclude', problems),
+    groups: stringList(sharedSettings.groups, 'shared.groups', problems),
+    repo: typeof repo === 'string' ? repo : undefined,
+    include: stringList(sharedSettings.include, 'shared.include', problems),
+    exclude: stringList(sharedSettings.exclude, 'shared.exclude', problems),
   };
   if (problems.length > 0) throw configError(problems);
   return config;
@@ -66,43 +77,41 @@ export function readOakSkillsConfig(packageJson: Record<string, unknown>): OakSk
 
 const quote = (names: Iterable<string>) => [...names].map((name) => `"${name}"`).join(', ');
 
-// The skills a repository receives: its profiles, plus include, minus exclude, plus its whole bundle.
+// The skills a repository receives: its groups, plus include, minus exclude, plus its whole bundle.
 export function resolveSkills(config: OakSkillsConfig, catalogue: Catalogue): Resolution {
   const problems: string[] = [];
   const warnings: string[] = [];
   const subscribed = new Set<string>();
 
-  for (const profile of config.profiles) {
-    const skills = catalogue.profiles.get(profile);
+  for (const group of config.groups) {
+    const skills = catalogue.groups.get(group);
     if (skills === undefined) {
-      problems.push(
-        `unknown profile "${profile}". The profiles are ${quote(catalogue.profiles.keys())}.`,
-      );
+      problems.push(`unknown group "${group}". The groups are ${quote(catalogue.groups.keys())}.`);
     } else {
       for (const skill of skills) subscribed.add(skill);
     }
   }
   for (const skill of config.include) {
     if (!catalogue.shared.has(skill)) {
-      problems.push(`include lists "${skill}", which isn't a shared skill in this version`);
+      problems.push(`shared.include lists "${skill}", which isn't a shared skill in this version`);
     } else if (config.exclude.includes(skill)) {
-      problems.push(`"${skill}" is in both include and exclude`);
+      problems.push(`"${skill}" is in both shared.include and shared.exclude`);
     }
   }
   for (const skill of config.exclude) {
     if (!catalogue.shared.has(skill)) {
-      problems.push(`exclude lists "${skill}", which isn't a shared skill in this version`);
+      problems.push(`shared.exclude lists "${skill}", which isn't a shared skill in this version`);
     } else if (!subscribed.has(skill) && !config.include.includes(skill)) {
       warnings.push(
-        `exclude lists "${skill}", but none of your profiles includes it, so it has no effect.`,
+        `shared.exclude lists "${skill}", but none of your groups includes it, so it has no effect.`,
       );
     }
   }
-  const bundleSkills = config.bundle === undefined ? [] : catalogue.bundles.get(config.bundle);
+  const bundleSkills = config.repo === undefined ? [] : catalogue.bundles.get(config.repo);
   if (bundleSkills === undefined) {
     const known = [...catalogue.bundles.keys()];
     problems.push(
-      `unknown bundle "${String(config.bundle)}". ${known.length === 0 ? 'This version has no bundles.' : `The bundles are ${quote(known)}.`}`,
+      `no bundle for repo "${String(config.repo)}". ${known.length === 0 ? 'This version has no bundles.' : `The bundles are ${quote(known)}.`}`,
     );
   }
   if (problems.length > 0) throw configError(problems);
@@ -110,10 +119,10 @@ export function resolveSkills(config: OakSkillsConfig, catalogue: Catalogue): Re
   for (const skill of config.include) subscribed.add(skill);
   for (const skill of config.exclude) subscribed.delete(skill);
   const skills: ResolvedSkill[] = [
-    ...[...subscribed].map((name) => ({ name, source: `skills/central/${name}` })),
+    ...[...subscribed].map((name) => ({ name, source: `skills/shared/${name}` })),
     ...(bundleSkills ?? []).map((name) => ({
       name,
-      source: `skills/repos/${String(config.bundle)}/${name}`,
+      source: `skills/repos/${String(config.repo)}/${name}`,
     })),
   ].sort((a, b) => (a.name < b.name ? -1 : 1));
   return { skills, warnings };

@@ -14,7 +14,7 @@ function skill(name: string, description: string, deprecated?: string): CheckedS
     },
   };
   return {
-    location: { name, bundle: undefined, path: `skills/central/${name}` },
+    location: { name, bundle: undefined, path: `skills/shared/${name}` },
     frontmatter,
     problems: [],
   };
@@ -37,7 +37,7 @@ describe('checkDeprecations', () => {
       checkDeprecations([replacement, skill('oak-old', 'Reviews code.', 'oak-review')]),
     ).toEqual([
       {
-        file: 'skills/central/oak-old/SKILL.md',
+        file: 'skills/shared/oak-old/SKILL.md',
         message: 'is deprecated, so its description must start with "Deprecated:"',
       },
     ]);
@@ -46,7 +46,7 @@ describe('checkDeprecations', () => {
   it('fails a replacement that does not exist', () => {
     expect(checkDeprecations([skill('oak-old', 'Deprecated: use oak-gone.', 'oak-gone')])).toEqual([
       {
-        file: 'skills/central/oak-old/SKILL.md',
+        file: 'skills/shared/oak-old/SKILL.md',
         message:
           "names oak-gone as its replacement in metadata.deprecated, but there's no skill with that name",
       },
@@ -56,7 +56,7 @@ describe('checkDeprecations', () => {
   it('fails a skill that names itself as its replacement', () => {
     expect(checkDeprecations([skill('oak-old', 'Deprecated: use me.', 'oak-old')])).toEqual([
       {
-        file: 'skills/central/oak-old/SKILL.md',
+        file: 'skills/shared/oak-old/SKILL.md',
         message: 'names itself as its replacement in metadata.deprecated',
       },
     ]);
@@ -65,7 +65,7 @@ describe('checkDeprecations', () => {
   it('fails a description starting "Deprecated:" without metadata.deprecated', () => {
     expect(checkDeprecations([skill('oak-old', 'Deprecated: use oak-review.')])).toEqual([
       {
-        file: 'skills/central/oak-old/SKILL.md',
+        file: 'skills/shared/oak-old/SKILL.md',
         message:
           'has a description starting "Deprecated:" but no metadata.deprecated naming its replacement',
       },

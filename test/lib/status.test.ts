@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function synced(
-  oakSkills: unknown = { profiles: ['base'] },
+  oakSkills: unknown = { shared: { groups: ['base'] } },
   packageDir = packageFixture,
 ): TempRepo {
   const repo = createTempRepo('single-package');
@@ -156,10 +156,10 @@ describe('computeStatus', () => {
       const { root } = synced();
       editManifest(root, (manifest) => {
         const skill = manifest.skills['oak-alpha'];
-        if (skill !== undefined) skill.source = 'skills/central/oak-beta';
+        if (skill !== undefined) skill.source = 'skills/shared/oak-beta';
       });
       expect(status(root).report.edited).toEqual([
-        `${MANIFEST_PATH} says oak-alpha comes from skills/central/oak-beta, not skills/central/oak-alpha`,
+        `${MANIFEST_PATH} says oak-alpha comes from skills/shared/oak-beta, not skills/shared/oak-alpha`,
       ]);
     });
 
@@ -263,7 +263,7 @@ describe('computeStatus', () => {
 
     it('reports a pin to an older version', () => {
       const newer = packageAt('1.3.0');
-      const { root } = synced({ profiles: ['base'] }, newer);
+      const { root } = synced({ shared: { groups: ['base'] } }, newer);
       expect(status(root).code).toBe(ExitCode.VersionMismatch);
       expect(status(root).report.outOfDate[0]).toContain(
         'synced from version 1.3.0, but version 1.2.3 is installed',
@@ -272,7 +272,7 @@ describe('computeStatus', () => {
 
     it('reports oakSkills changes that have not been synced', () => {
       const { root } = synced();
-      setOakSkills(root, { profiles: ['base', 'frontend'], exclude: ['oak-beta'] });
+      setOakSkills(root, { shared: { groups: ['base', 'frontend'], exclude: ['oak-beta'] } });
       const { report, code } = status(root);
       expect(code).toBe(ExitCode.VersionMismatch);
       expect(report.outOfDate).toEqual([
@@ -283,7 +283,7 @@ describe('computeStatus', () => {
 
     it('lists several skills with "and"', () => {
       const { root } = synced();
-      setOakSkills(root, { profiles: ['frontend'] });
+      setOakSkills(root, { shared: { groups: ['frontend'] } });
       expect(status(root).report.outOfDate).toContain(
         'oak-alpha and oak-beta are synced, but no longer among the skills this repository receives.',
       );
@@ -292,7 +292,7 @@ describe('computeStatus', () => {
     it('reports a repository that has never synced', () => {
       const repo = createTempRepo('single-package');
       cleanups.push(repo.cleanup);
-      setOakSkills(repo.root, { profiles: ['base'] });
+      setOakSkills(repo.root, { shared: { groups: ['base'] } });
       const { report, code } = status(repo.root);
       expect(code).toBe(ExitCode.VersionMismatch);
       expect(report).toMatchObject({
@@ -336,7 +336,7 @@ describe('computeStatus', () => {
     it('reports existing folders in a repository that has never synced', () => {
       const repo = createTempRepo('single-package');
       cleanups.push(repo.cleanup);
-      setOakSkills(repo.root, { profiles: ['base'] });
+      setOakSkills(repo.root, { shared: { groups: ['base'] } });
       writeTree(repo.root, { '.claude/skills/old-skill/SKILL.md': 'x' });
       expect(status(repo.root)).toMatchObject({
         code: ExitCode.Unmanaged,
@@ -349,10 +349,10 @@ describe('computeStatus', () => {
     it('reports unknown names, and beats everything else', () => {
       const { root } = synced();
       writeTree(root, { '.agents/skills/oak-local/SKILL.md': 'x' });
-      setOakSkills(root, { profiles: ['nope'] });
+      setOakSkills(root, { shared: { groups: ['nope'] } });
       const { report, code } = status(root);
       expect(code).toBe(ExitCode.Configuration);
-      expect(report.configProblems[0]).toContain('unknown profile "nope"');
+      expect(report.configProblems[0]).toContain('unknown group "nope"');
     });
 
     it('reports missing oakSkills settings with the fix', () => {
@@ -368,7 +368,7 @@ describe('computeStatus', () => {
       const broken = packageAt('1.2.3');
       removeTree(join(broken, 'skills'));
       expect(() => computeStatus(root, broken)).toThrow(
-        'The installed package has no skills/profiles.json',
+        'The installed package has no skills/shared/groups.json',
       );
     });
   });

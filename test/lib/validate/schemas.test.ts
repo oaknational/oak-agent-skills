@@ -147,21 +147,21 @@ describe('frontmatter schema', () => {
   });
 });
 
-describe('profiles schema', () => {
+describe('groups schema', () => {
   it('accepts the example from ADR 0001', () => {
-    expect(validators.profiles(fixture('profiles.valid.json'))).toEqual([]);
+    expect(validators.groups(fixture('groups.valid.json'))).toEqual([]);
   });
 
-  it('rejects a bad version, profile name, missing description, unprefixed or repeated skills', () => {
+  it('rejects a bad version, group name, missing description, unprefixed or repeated skills', () => {
     const messages = validators
-      .profiles(fixture('profiles.invalid.json'))
+      .groups(fixture('groups.invalid.json'))
       .map((p) => `${p.path} ${p.message}`);
     expect(messages).toEqual(
       expect.arrayContaining([
         '/version must be equal to constant',
         expect.stringMatching(/property name must be valid|must match pattern/),
-        "/profiles/Base must have required property 'description'",
-        expect.stringContaining('/profiles/Base/skills/0'),
+        "/groups/Base must have required property 'description'",
+        expect.stringContaining('/groups/Base/skills/0'),
         expect.stringContaining('must NOT have duplicate items'),
       ]),
     );
@@ -187,7 +187,7 @@ describe('manifest schema', () => {
 });
 
 describe('readSchema', () => {
-  it.each<SchemaName>(['frontmatter', 'profiles', 'manifest'])(
+  it.each<SchemaName>(['frontmatter', 'groups', 'manifest'])(
     'reads %s with its own $id',
     (name) => {
       expect(readSchema(name)).toMatchObject({

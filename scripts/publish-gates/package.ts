@@ -9,7 +9,7 @@ export const REQUIRED_FILES = [
   'package.json',
   'CHANGELOG.md',
   'dist/cli.js',
-  'skills/profiles.json',
+  'skills/shared/groups.json',
   'templates/AGENTS.md',
   'templates/workflows/oak-skills-sync.yml',
 ];

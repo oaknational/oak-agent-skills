@@ -13,7 +13,7 @@ afterEach(() => {
 function synced() {
   const repo = createTempRepo('single-package');
   repos.push(repo);
-  setOakSkills(repo.root, { profiles: ['base'] });
+  setOakSkills(repo.root, { shared: { groups: ['base'] } });
   const cli = installPackage(repo.root);
   expect(runInstalled(cli, repo.root, 'sync').code).toBe(0);
   return { repo, run: (...args: string[]) => runInstalled(cli, repo.root, ...args) };

@@ -60,7 +60,7 @@ describe('readDependabot', () => {
   it('finds the package in its own group, listed before a catch-all', () => {
     expect(readDependabot(npmUpdate(groups(ownGroup, everything)))).toEqual({
       ownGroupFirst: true,
-      catchAllGroups: [],
+      catchAllDependabotGroups: [],
       hasCooldown: false,
       cooldownExempt: false,
     });
@@ -69,7 +69,7 @@ describe('readDependabot', () => {
   it('reports a catch-all group listed before its own group', () => {
     expect(readDependabot(npmUpdate(groups(everything, ownGroup)))).toMatchObject({
       ownGroupFirst: false,
-      catchAllGroups: ['everything'],
+      catchAllDependabotGroups: ['everything'],
     });
   });
 
@@ -88,7 +88,7 @@ describe('readDependabot', () => {
   ])('treats a group with %s as a catch-all', (_label, group, name) => {
     expect(readDependabot(npmUpdate(groups(group)))).toMatchObject({
       ownGroupFirst: false,
-      catchAllGroups: [name],
+      catchAllDependabotGroups: [name],
     });
   });
 
@@ -96,7 +96,7 @@ describe('readDependabot', () => {
     const security = `      npm-security:\n        applies-to: security-updates\n        patterns: ['*']\n`;
     expect(readDependabot(npmUpdate(groups(ownGroup, security)))).toMatchObject({
       ownGroupFirst: true,
-      catchAllGroups: ['npm-security'],
+      catchAllDependabotGroups: ['npm-security'],
     });
   });
 
@@ -110,24 +110,27 @@ describe('readDependabot', () => {
   ])('ignores a group that %s', (_label, group) => {
     expect(readDependabot(npmUpdate(groups(group)))).toMatchObject({
       ownGroupFirst: false,
-      catchAllGroups: [],
+      catchAllDependabotGroups: [],
     });
   });
 
   it('reads only npm updates for the repository root', () => {
     const yaml = `${npmUpdate(groups(ownGroup))}  - package-ecosystem: npm\n    directory: /apps/web\n    groups:\n      all:\n        patterns: ['*']\n  - package-ecosystem: github-actions\n    directory: /\n    groups:\n      actions:\n        patterns: ['*']\n`;
-    expect(readDependabot(yaml)).toMatchObject({ ownGroupFirst: true, catchAllGroups: [] });
+    expect(readDependabot(yaml)).toMatchObject({
+      ownGroupFirst: true,
+      catchAllDependabotGroups: [],
+    });
   });
 
   it('reads update entries written at the same indent as updates:', () => {
     const yaml = `updates:\n- package-ecosystem: "npm"\n  directory: "/"\n  groups:\n    all:\n      patterns: ["*"]\n`;
-    expect(readDependabot(yaml).catchAllGroups).toEqual(['all']);
+    expect(readDependabot(yaml).catchAllDependabotGroups).toEqual(['all']);
   });
 
   it('finds no group when there is no npm update', () => {
     expect(readDependabot('updates:\n  - package-ecosystem: github-actions\n')).toMatchObject({
       ownGroupFirst: false,
-      catchAllGroups: [],
+      catchAllDependabotGroups: [],
       hasCooldown: false,
     });
   });

@@ -10,7 +10,7 @@ When several problems apply at once, the highest exit code wins, so fix that one
 
 A synced skill no longer matches the installed package: a file in `.agents/skills/` changed, a file or link was added to or deleted from a synced skill, or a link in `.claude/skills/` was deleted or changed. `check` compares each skill with the package's own copy, so changing a file and its checksum in `.agents/skills/.oak-manifest.json` together is still an edit, and so is any change to the manifest's checksums, sources or links. Synced skills are read-only in consuming repositories, because the next sync would overwrite any change.
 
-An edit often means the central skill is wrong or incomplete, so don't just throw it away:
+An edit often means the published skill is wrong or incomplete, so don't just throw it away:
 
 - **If the edit improves the skill**, send it to the central repository with `pnpm exec oak-skills promote <skill>`. It opens a pull request there and restores the synced copy here, so your pull request passes. The improvement arrives with the next release.
 - **If the edit was accidental**, or only the manifest changed, revert it with git, or run `pnpm exec oak-skills sync` to restore the synced copy.
@@ -46,7 +46,7 @@ Personal skills you don't want to share belong in `~/.claude/skills/` or `~/.age
 
 `oak-skills` can't work out which skills the repository should have. The message says which of these it is:
 
-- **An unknown profile, bundle or skill name** in `oakSkills` in the root `package.json`, often a typo. The message lists the names that exist in the installed version.
+- **An unknown group, bundle or skill name** in `oakSkills` in the root `package.json`, often a typo. The message lists the names that exist in the installed version.
 - **No `oakSkills` settings.** Run `pnpm exec oak-skills init` to add them.
 - **A setting `oak-skills` doesn't recognise**, or a value of the wrong type.
 - **No root `package.json`**, or the command isn't running inside a git repository.
@@ -126,9 +126,9 @@ You'll miss every fix in the meantime, so raise a `skill-feedback` issue saying 
 | No release tag                                            | The central repository has no `v<version>` tag for your installed version. Tell the skills maintainers.                                                                             |
 | The change couldn't be applied                            | The skill was removed or moved on `main` since your version. Raise a `skill-feedback` issue describing the change instead.                                                          |
 | The title would be too long                               | Give a shorter reason with `--message`.                                                                                                                                             |
-| oakSkills names no bundle                                 | For your repository's first skill, pass `--bundle <code>` with the code the skills maintainers gave you.                                                                            |
-| oakSkills names a bundle the package doesn't have yet     | Remove `oakSkills.bundle` from `package.json`, then run `promote --new` with `--bundle <code>`.                                                                                     |
-| The installed package already has that bundle             | Set `oakSkills.bundle` to that code, run `oak-skills sync`, then promote without `--bundle`.                                                                                        |
+| oakSkills names no repo                                   | For your repository's first skill, pass `--repo <code>` with the code the skills maintainers gave you.                                                                              |
+| oakSkills names a repo the package has no bundle for      | Remove `oakSkills.repo` from `package.json`, then run `promote --new` with `--repo <code>`.                                                                                         |
+| The installed package already has that bundle             | Set `oakSkills.repo` to that code, run `oak-skills sync`, then promote without `--repo`.                                                                                            |
 | Different drafts in both skills folders                   | Keep the draft you want to propose, delete the other, and promote again.                                                                                                            |
 | Couldn't open the pull request                            | `promote` deleted the branch it pushed, so run it again once GitHub is reachable. If it says it couldn't, delete the `promote/` branch in the central repository first.             |
 

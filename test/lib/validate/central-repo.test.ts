@@ -28,7 +28,7 @@ describe('findCentralRoot', () => {
   it('finds the root from the root and from a subfolder', () => {
     const central = repo('central-repo');
     expect(findCentralRoot(central.root)).toBe(central.root);
-    expect(findCentralRoot(join(central.root, 'skills/central'))).toBe(central.root);
+    expect(findCentralRoot(join(central.root, 'skills/shared'))).toBe(central.root);
   });
 
   it.each(['single-package', 'workspace'] as const)(
@@ -59,17 +59,17 @@ describe('findSkills', () => {
   it('finds shared and bundle skills, sorted', () => {
     const root = tempDir();
     writeTree(root, {
-      'skills/profiles.json': '{}',
-      'skills/central/oak-b/SKILL.md': '',
-      'skills/central/oak-a/SKILL.md': '',
+      'skills/shared/groups.json': '{}',
+      'skills/shared/oak-b/SKILL.md': '',
+      'skills/shared/oak-a/SKILL.md': '',
       'skills/repos/owa/owa-x/SKILL.md': '',
       'skills/repos/oc/oc-y/SKILL.md': '',
     });
     expect(findSkills(root)).toEqual({
       problems: [],
       skills: [
-        { name: 'oak-a', bundle: undefined, path: 'skills/central/oak-a' },
-        { name: 'oak-b', bundle: undefined, path: 'skills/central/oak-b' },
+        { name: 'oak-a', bundle: undefined, path: 'skills/shared/oak-a' },
+        { name: 'oak-b', bundle: undefined, path: 'skills/shared/oak-b' },
         { name: 'oc-y', bundle: 'oc', path: 'skills/repos/oc/oc-y' },
         { name: 'owa-x', bundle: 'owa', path: 'skills/repos/owa/owa-x' },
       ],
@@ -88,8 +88,8 @@ describe('findSkills', () => {
   it('reports unexpected entries, stray files and invalid repository codes', () => {
     const root = tempDir();
     writeTree(root, {
-      'skills/README.md': '',
-      'skills/central/notes.md': '',
+      'skills/groups.json': '',
+      'skills/shared/notes.md': '',
       'skills/repos/owa/stray.md': '',
       'skills/repos/abcde/x-a/SKILL.md': '',
       'skills/repos/O1/o1-a/SKILL.md': '',
@@ -98,14 +98,14 @@ describe('findSkills', () => {
     writeFileSync(join(root, 'skills/repos/notes.txt'), '');
     expect(findSkills(root).problems).toEqual([
       {
-        file: 'skills/README.md',
-        message: "isn't expected here. skills/ holds only central/, repos/ and profiles.json.",
+        file: 'skills/extra',
+        message: "isn't expected here. skills/ holds only shared/, repos/ and README.md.",
       },
       {
-        file: 'skills/extra',
-        message: "isn't expected here. skills/ holds only central/, repos/ and profiles.json.",
+        file: 'skills/groups.json',
+        message: "isn't expected here. skills/ holds only shared/, repos/ and README.md.",
       },
-      { file: 'skills/central/notes.md', message: 'should be a skill folder' },
+      { file: 'skills/shared/notes.md', message: 'should be a skill folder' },
       { file: 'skills/repos/notes.txt', message: 'should be a skill folder' },
       {
         file: 'skills/repos/O1',
@@ -119,10 +119,23 @@ describe('findSkills', () => {
     ]);
   });
 
+  it('allows a README in skills/ and skills/repos/', () => {
+    const root = tempDir();
+    writeTree(root, {
+      'skills/README.md': '',
+      'skills/repos/README.md': '',
+      'skills/repos/owa/owa-x/SKILL.md': '',
+    });
+    expect(findSkills(root)).toEqual({
+      problems: [],
+      skills: [{ name: 'owa-x', bundle: 'owa', path: 'skills/repos/owa/owa-x' }],
+    });
+  });
+
   it("reserves oak, the shared skills' prefix, so it is not a repository code", () => {
     const root = tempDir();
     writeTree(root, {
-      'skills/central/oak-x/SKILL.md': '',
+      'skills/shared/oak-x/SKILL.md': '',
       'skills/repos/oak/oak-x/SKILL.md': '',
     });
     expect(findSkills(root)).toEqual({
@@ -133,7 +146,7 @@ describe('findSkills', () => {
             'is not a valid repository code. "oak" is reserved: a bundle\'s skills start with its code, so they could share a name with a shared skill.',
         },
       ],
-      skills: [{ name: 'oak-x', bundle: undefined, path: 'skills/central/oak-x' }],
+      skills: [{ name: 'oak-x', bundle: undefined, path: 'skills/shared/oak-x' }],
     });
   });
 });
