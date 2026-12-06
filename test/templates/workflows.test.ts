@@ -77,6 +77,14 @@ describe.each(['oak-skills-sync.yml', 'oak-skills-check.yml'])('the %s template'
       expect(step.run).toContain('--frozen-lockfile --ignore-scripts');
     }
   });
+
+  it('ends every case statement with a default branch', () => {
+    for (const step of allSteps(workflow()).filter((s) => s.run !== undefined)) {
+      for (const [block] of (step.run ?? '').matchAll(/^\s*case .* in$[\s\S]*?^\s*esac$/gm)) {
+        expect(block).toMatch(/^\s*\*\)/m);
+      }
+    }
+  });
 });
 
 describe('the sync template', () => {
