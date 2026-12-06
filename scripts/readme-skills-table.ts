@@ -1,4 +1,4 @@
-// Regenerates the skills table in docs/SKILLS_INDEX.md from the skills and skills/shared/groups.json.
+// Regenerates the skills tables in skills/README.md from the skills and skills/shared/groups.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findCentralRoot } from '../src/lib/validate/central-repo.ts';
@@ -23,5 +23,5 @@ if (updated === undefined) {
   process.exitCode = 1;
 } else {
   writeFileSync(file, updated);
-  console.log(`Updated the skills table in ${SKILLS_INDEX_PATH}.`);
+  console.log(`Updated the skills tables in ${SKILLS_INDEX_PATH}.`);
 }

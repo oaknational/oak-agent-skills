@@ -38,7 +38,7 @@ const groups: Groups = {
 };
 
 describe('renderSkillsTable', () => {
-  it('lists shared skills first, then bundles, with their groups and descriptions', () => {
+  it('lists shared skills with their groups, then each repository specific bundle', () => {
     const table = renderSkillsTable(
       [
         skill('owa-routing', 'Routes.', 'owa'),
@@ -52,21 +52,45 @@ describe('renderSkillsTable', () => {
     );
     expect(table).toBe(
       [
-        '| Skill | Group or bundle | What it does |',
+        '## Shared skills',
+        '',
+        '| Skill | Description | Groups |',
         '| --- | --- | --- |',
-        '| [`oak-a11y`](../skills/shared/oak-a11y/SKILL.md) | `frontend` | Accessibility. |',
-        '| [`oak-orphan`](../skills/shared/oak-orphan/SKILL.md) |  | In no group. |',
-        '| [`oak-review`](../skills/shared/oak-review/SKILL.md) | `base`, `frontend` | Reviews \\| checks things. |',
-        '| [`oc-tokens`](../skills/repos/oc/oc-tokens/SKILL.md) | The `oc` bundle | Tokens. |',
-        '| [`owa-routing`](../skills/repos/owa/owa-routing/SKILL.md) | The `owa` bundle | Routes. |',
+        '| [`oak-a11y`](shared/oak-a11y/SKILL.md) | Accessibility. | `frontend` |',
+        '| [`oak-orphan`](shared/oak-orphan/SKILL.md) | In no group. |  |',
+        '| [`oak-review`](shared/oak-review/SKILL.md) | Reviews \\| checks things. | `base`, `frontend` |',
+        '',
+        '## Repository specific bundles',
+        '',
+        '### `oc`',
+        '',
+        '| Skill | Description |',
+        '| --- | --- |',
+        '| [`oc-tokens`](repos/oc/oc-tokens/SKILL.md) | Tokens. |',
+        '',
+        '### `owa`',
+        '',
+        '| Skill | Description |',
+        '| --- | --- |',
+        '| [`owa-routing`](repos/owa/owa-routing/SKILL.md) | Routes. |',
       ].join('\n'),
     );
   });
 
-  it('says when there are no skills, and copes with no groups.json', () => {
-    expect(renderSkillsTable([], undefined)).toBe('No skills have been published yet.');
+  it('says when a section is empty, and copes with no groups.json', () => {
+    expect(renderSkillsTable([], undefined)).toBe(
+      [
+        '## Shared skills',
+        '',
+        'No shared skills have been published yet.',
+        '',
+        '## Repository specific bundles',
+        '',
+        'No repository has a repository specific bundle yet.',
+      ].join('\n'),
+    );
     expect(renderSkillsTable([skill('oak-a', 'A.')], undefined)).toContain(
-      '| [`oak-a`](../skills/shared/oak-a/SKILL.md) |  | A. |',
+      '| [`oak-a`](shared/oak-a/SKILL.md) | A. |  |',
     );
   });
 });
@@ -100,37 +124,37 @@ describe('checkReadmeTable', () => {
 
   it('passes an up-to-date table', () => {
     writeTree(root, {
-      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
+      'skills/README.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
     });
     expect(checkReadmeTable(root, skills, groups)).toEqual([]);
   });
 
   it('fails when a skill was added without regenerating the table', () => {
     writeTree(root, {
-      'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
+      'skills/README.md': `# Title\n\n${TABLE_START}\n${renderSkillsTable(skills, groups)}\n${TABLE_END}\n`,
     });
     expect(checkReadmeTable(root, [...skills, skill('oak-new', 'New.')], groups)).toEqual([
       {
-        file: 'docs/SKILLS_INDEX.md',
+        file: 'skills/README.md',
         message: 'has an out-of-date skills table. Run pnpm readme:skills.',
       },
     ]);
   });
 
   it('fails without the markers', () => {
-    writeTree(root, { 'docs/SKILLS_INDEX.md': '# Title\n' });
+    writeTree(root, { 'skills/README.md': '# Title\n' });
     expect(checkReadmeTable(root, skills, groups)[0]?.message).toMatch(/^has no skills table/);
   });
 
   it('fails without the skills index', () => {
     expect(checkReadmeTable(root, skills, groups)).toEqual([
-      { file: 'docs/SKILLS_INDEX.md', message: 'is missing' },
+      { file: 'skills/README.md', message: 'is missing' },
     ]);
   });
 
   it('round-trips: replacing the table makes the check pass', () => {
-    writeTree(root, { 'docs/SKILLS_INDEX.md': `# Title\n\n${TABLE_START}\nstale\n${TABLE_END}\n` });
-    const file = join(root, 'docs/SKILLS_INDEX.md');
+    writeTree(root, { 'skills/README.md': `# Title\n\n${TABLE_START}\nstale\n${TABLE_END}\n` });
+    const file = join(root, 'skills/README.md');
     writeFileSync(
       file,
       replaceSkillsTable(readFileSync(file, 'utf8'), renderSkillsTable(skills, groups)) ?? '',
