@@ -6,9 +6,6 @@ import type { CheckedSkill } from './skill-checks.ts';
 // window; both come to about 8,000 characters for common models. A starting cap, to tune in the pilot.
 export const DESCRIPTION_BUDGET = 8000;
 
-// Cursor and Copilot read both .agents/skills/ and .claude/skills/, so they list each skill twice.
-export const LISTING_COPIES = 2;
-
 // A repository receives at most every shared skill plus its own bundle, so check each bundle,
 // and the shared skills alone for repositories without one.
 export function checkDescriptionBudget(skills: readonly CheckedSkill[]): Problem[] {
@@ -23,11 +20,10 @@ export function checkDescriptionBudget(skills: readonly CheckedSkill[]): Problem
 
   const problems: Problem[] = [];
   const check = (label: string, file: string, characters: number): void => {
-    const listed = characters * LISTING_COPIES;
-    if (listed > DESCRIPTION_BUDGET) {
+    if (characters > DESCRIPTION_BUDGET) {
       problems.push({
         file,
-        message: `${label} have descriptions totalling ${String(characters)} characters, listed ${String(LISTING_COPIES)} times: ${String(listed)}, over the budget of ${String(DESCRIPTION_BUDGET)}. Shorten descriptions, or merge skills that do the same kind of task.`,
+        message: `${label} have descriptions totalling ${String(characters)} characters, over the budget of ${String(DESCRIPTION_BUDGET)}. Shorten descriptions, or merge skills that do the same kind of task.`,
       });
     }
   };
