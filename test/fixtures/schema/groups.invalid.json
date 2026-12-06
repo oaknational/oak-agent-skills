@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "profiles": {
+  "groups": {
     "Base": {
       "skills": ["security-review", "oak-security-review", "oak-security-review"]
     }

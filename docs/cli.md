@@ -27,11 +27,11 @@ Then add the package as a dev dependency at the repository root, and run `init`:
 
 ```sh
 pnpm add -D @oaknational/oak-agent-skills
-pnpm exec oak-skills init --bundle <code> --dry-run
-pnpm exec oak-skills init --bundle <code>
+pnpm exec oak-skills init --repo <code> --dry-run
+pnpm exec oak-skills init --repo <code>
 ```
 
-In a pnpm workspace whose `pnpm-workspace.yaml` lists packages, add `--workspace-root` to `pnpm add` so the package goes in the root `package.json`. Leave out `--bundle` if the repository has no bundle of its own skills in the central repository yet.
+In a pnpm workspace whose `pnpm-workspace.yaml` lists packages, add `--workspace-root` to `pnpm add` so the package goes in the root `package.json`. Leave out `--repo` if the repository has no bundle of its own skills in the central repository yet.
 
 ### What init does
 
@@ -40,17 +40,17 @@ In a pnpm workspace whose `pnpm-workspace.yaml` lists packages, add `--workspace
 1. writes a starter `AGENTS.md`, about 100 lines of orientation for agents, for your team to fill in;
 2. writes `CLAUDE.md` holding `@AGENTS.md`, so Claude Code reads the same file;
 3. writes two workflows: `.github/workflows/oak-skills-check.yml`, which runs `oak-skills check` on every pull request, and `.github/workflows/oak-skills-sync.yml`, which syncs the skills on Dependabot's update pull requests;
-4. writes `.github/dependabot.yml`, checking npm daily with the skills package in a group of its own;
-5. adds `oakSkills` to the root `package.json`, with the `base` profile, any profiles you named with `--profile`, and the bundle you named;
+4. writes `.github/dependabot.yml`, checking npm daily with the skills package in a Dependabot group of its own;
+5. adds `oakSkills` to the root `package.json`, with the `base` group, any groups you named with `--group`, and the bundle you named;
 6. runs the first sync.
 
 Run it with `--dry-run` first to see what it would do without changing anything.
 
-| Option             | What it does                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `--profile <name>` | Also receives this profile, on top of `base`, such as `--profile frontend`. Repeat it for more than one profile. |
-| `--bundle <code>`  | Receives your repository's bundle of skills, such as `--bundle owa`.                                             |
-| `--dry-run`        | Shows what `init` would do, and changes nothing.                                                                 |
+| Option           | What it does                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `--group <name>` | Also receives this group, on top of `base`, such as `--group frontend`. Repeat it for more than one group. |
+| `--repo <code>`  | Receives your repository's bundle of skills, such as `--repo owa`.                                         |
+| `--dry-run`      | Shows what `init` would do, and changes nothing.                                                           |
 
 The options only apply when `package.json` has no `oakSkills` settings yet. Otherwise `init` leaves the settings alone, warns if an option differs from them, and you change them by hand.
 
@@ -59,8 +59,8 @@ The options only apply when `package.json` has no `oakSkills` settings yet. Othe
 When a file already exists, `init` leaves it alone and prints what to add to it instead:
 
 - **`CLAUDE.md`**: add a line holding just `@AGENTS.md` at the top.
-- **`.github/dependabot.yml`**: give `@oaknational/oak-agent-skills` a group of its own in the npm update for the repository root, listed before any group that would also take it, so its updates are never bundled with others. Dependabot puts a package in the first group that matches it.
-- **A group that takes every package**, such as one with the pattern `*`, one with no `patterns`, or a security-update group: `init` names each one, and asks you to add the package to its `exclude-patterns`. Security updates never use a version-update group, so a security catch-all needs this even when the package has its own group.
+- **`.github/dependabot.yml`**: give `@oaknational/oak-agent-skills` a Dependabot group of its own in the npm update for the repository root, listed before any group that would also take it, so its updates are never bundled with others. Dependabot puts a package in the first group that matches it.
+- **A Dependabot group that takes every package**, such as one with the pattern `*`, one with no `patterns`, or a security-update group: `init` names each one, and asks you to add the package to its `exclude-patterns`. Security updates never use a version-update group, so a security catch-all needs this even when the package has its own group.
 - **A Dependabot `cooldown`** in the npm update: exempt the package in its `exclude` list, or every skills release waits out the cooldown. Cooldowns in other updates, such as `github-actions`, don't affect the package.
 - **pnpm's `minimumReleaseAge`** in `pnpm-workspace.yaml`: add the package to `minimumReleaseAgeExclude`, for the same reason.
 - **`.prettierignore`**, when the repository has Prettier settings: if your Prettier check covers Markdown or JSON, add `.agents/skills/`. Otherwise Prettier rewrites the synced files, and `check` reports them as edited. Prettier doesn't follow the `.claude/skills` links, so that one line is enough.
@@ -89,24 +89,28 @@ Your repository chooses its skills in the `oakSkills` settings of its root `pack
 ```json
 {
   "oakSkills": {
-    "profiles": ["base", "frontend"],
-    "bundle": "owa",
-    "include": [],
-    "exclude": []
+    "shared": {
+      "groups": ["base", "frontend"],
+      "include": [],
+      "exclude": []
+    },
+    "repo": "owa"
   }
 }
 ```
 
-| Setting    | What it does                                                                                                                                         |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles` | The named groups of shared skills to receive, such as `base`, which every repository should have, and `frontend` for repositories with an interface. |
-| `bundle`   | Your repository's code, such as `owa`. You receive every skill in its bundle. Leave it out if your repository has no bundle.                         |
-| `include`  | Extra shared skills to receive, beyond your profiles.                                                                                                |
-| `exclude`  | Shared skills to leave out, even though a profile includes them.                                                                                     |
+`shared` chooses from the shared skills, and `repo` gives your repository's code, so you receive its bundle.
 
-`include` and `exclude` only adjust shared skills. To drop one of your own bundle's skills, remove it in the central repository.
+| Setting          | What it does                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared.groups`  | The groups of shared skills to receive, such as `base`, which every repository should have, and `frontend` for repositories with an interface. |
+| `shared.include` | Extra shared skills to receive, beyond your groups.                                                                                            |
+| `shared.exclude` | Shared skills to leave out, even though a group includes them.                                                                                 |
+| `repo`           | Your repository's code, such as `owa`. You receive every skill in its bundle. Leave it out if your repository has no bundle.                   |
 
-A typo can't silently drop a skill: an unknown profile, bundle or skill name stops `sync` with exit code 5 and changes nothing. Excluding a skill that none of your profiles includes gives a warning, because it has no effect.
+To drop one of your own bundle's skills, remove it in the central repository.
+
+A typo can't silently drop a skill: an unknown group, bundle or skill name stops `sync` with exit code 5 and changes nothing. Excluding a skill that none of your groups includes gives a warning, because it has no effect.
 
 ### When to sync
 
@@ -195,17 +199,17 @@ Your improvement arrives with the next release, through the usual Dependabot pul
 
 ### Proposing a new skill
 
-To propose a skill for your repository's bundle, draft it in `.agents/skills/<name>/` or `.claude/skills/<name>/`, then run `pnpm exec oak-skills promote <name> --new`. The name must start with your repository's code, such as `owa-`, and `oakSkills` must name the bundle. `promote` proposes the whole folder for `skills/repos/<code>/`, apart from files git ignores, then removes the local draft, naming any ignored files that go with it. If there's a draft in both folders, they must be the same apart from files git ignores, or `promote` stops and asks you to keep one. Follow the [guide to contributing a skill](contributing-a-skill.md) when you write it.
+To propose a skill for your repository's bundle, draft it in `.agents/skills/<name>/` or `.claude/skills/<name>/`, then run `pnpm exec oak-skills promote <name> --new`. The name must start with your repository's code, such as `owa-`, and `oakSkills.repo` must be set to that code. `promote` proposes the whole folder for `skills/repos/<code>/`, apart from files git ignores, then removes the local draft, naming any ignored files that go with it. If there's a draft in both folders, they must be the same apart from files git ignores, or `promote` stops and asks you to keep one. Follow the [guide to contributing a skill](contributing-a-skill.md) when you write it.
 
 #### The first skill of a new bundle
 
-If your repository has no bundle yet, ask the skills maintainers for its code, two to four lowercase letters, then pass it with `--bundle`:
+If your repository has no bundle yet, ask the skills maintainers for its code, two to four lowercase letters, then pass it with `--repo`:
 
 ```sh
-pnpm exec oak-skills promote ora-lint-rules --new --bundle ora
+pnpm exec oak-skills promote ora-lint-rules --new --repo ora
 ```
 
-`promote` proposes the skill for `skills/repos/<code>/`, adds a line for that folder to the central repository's `CODEOWNERS`, naming the skills maintainers, and adds the code to its `cspell-words.txt`. Add your team to the `CODEOWNERS` line in the pull request. Once a release includes the skill, set `oakSkills.bundle` to the code and run `pnpm exec oak-skills sync` to receive it. `--bundle` only applies while `oakSkills` names no bundle, and only to a code the installed version doesn't have yet.
+`promote` proposes the skill for `skills/repos/<code>/`, adds a line for that folder to the central repository's `CODEOWNERS`, naming the skills maintainers, and adds the code to its `cspell-words.txt`. Add your team to the `CODEOWNERS` line in the pull request. Once a release includes the skill, set `oakSkills.repo` to the code and run `pnpm exec oak-skills sync` to receive it. `--repo` only applies while `oakSkills` has no `repo`, and only to a code the installed version doesn't have yet.
 
 ### Choosing the version bump
 
@@ -228,7 +232,7 @@ Until version 1.0.0, a major change is recorded as minor in the changeset, becau
 | Option                         | What it does                                                                                                                             |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `--new`                        | Proposes a drafted skill for your repository's bundle, rather than an edit to a synced one.                                              |
-| `--bundle <code>`              | With `--new`, proposes the first skill of a new bundle, when `oakSkills` names no bundle yet.                                            |
+| `--repo <code>`                | With `--new`, proposes the first skill of a new bundle, when `oakSkills` has no `repo` yet.                                              |
 | `--bump <patch\|minor\|major>` | The version bump the change needs, instead of being asked.                                                                               |
 | `--message <text>`             | Why you made the change, used for the title, the changeset and the pull request. Without a terminal, such as in a script, it's required. |
 | `--dry-run`                    | Prints the change and what `promote` would do, without cloning, opening or changing anything.                                            |
@@ -241,7 +245,7 @@ Skills you want only for yourself belong in `~/.claude/skills/` or `~/.agents/sk
 
 How you remove a skill depends on whose it is:
 
-- **A shared skill your repository doesn't want:** add its name to `exclude` in `oakSkills`, or take it out of `include`, then run `pnpm exec oak-skills sync` and commit the result. `sync` deletes the skill's folder and its Claude Code link. Other repositories keep it.
+- **A shared skill your repository doesn't want:** add its name to `shared.exclude` in `oakSkills`, or take it out of `shared.include`, then run `pnpm exec oak-skills sync` and commit the result. `sync` deletes the skill's folder and its Claude Code link. Other repositories keep it.
 - **A skill in your repository's bundle:** remove it from `skills/repos/<code>/` in the central repository, with a changeset. The next release removes it when your repository syncs.
 - **A shared skill, for every repository:** deprecate it first, then remove it after the waiting period, as the [guide to contributing a skill](contributing-a-skill.md#deprecate-a-skill) explains. Removing a shared skill is a breaking change.
 
@@ -249,7 +253,7 @@ How you remove a skill depends on whose it is:
 
 ## Validating skills in the central repository
 
-`oak-skills validate` checks every skill against the rules in the [guide to contributing a skill](contributing-a-skill.md). It only runs in the central repository, where `pnpm validate` runs it; anywhere else it stops with exit code 1 and suggests `oak-skills check` instead. Given paths, such as `oak-skills validate skills/central/oak-tdd/SKILL.md`, it reports only the skills that hold them, as the pre-commit hook does.
+`oak-skills validate` checks every skill against the rules in the [guide to contributing a skill](contributing-a-skill.md). It only runs in the central repository, where `pnpm validate` runs it; anywhere else it stops with exit code 1 and suggests `oak-skills check` instead. Given paths, such as `oak-skills validate skills/shared/oak-tdd/SKILL.md`, it reports only the skills that hold them, as the pre-commit hook does.
 
 ## Releasing
 
@@ -301,7 +305,7 @@ A published version can't be deleted or reused. Instead:
 | 2    | Out of date: the skills were synced from a different version from the one installed, `oakSkills` has changed since the last sync, or `.agents/skills/.oak-manifest.json` is missing | Run `oak-skills sync`                                                                  |
 | 3    | Both: edited locally, and out of date                                                                                                                                               | Promote or revert, then sync                                                           |
 | 4    | Something in `.agents/skills/` or `.claude/skills/` that `oak-skills` didn't write                                                                                                  | Move a skill into the central repository with `oak-skills promote --new`, or remove it |
-| 5    | A configuration problem, such as an unknown profile, skill or bundle in `oakSkills`                                                                                                 | Fix `package.json`                                                                     |
+| 5    | A configuration problem, such as an unknown group, skill or bundle in `oakSkills`                                                                                                   | Fix `package.json`                                                                     |
 | 6    | `check` only: the `AGENTS.md` files on one path together pass 32 KiB                                                                                                                | Shorten them, and move how-to guidance into skills                                     |
 
 Every command also uses these:

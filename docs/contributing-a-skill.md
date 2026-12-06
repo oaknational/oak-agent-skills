@@ -22,12 +22,12 @@ Every skill adds its description to the listing agents load at the start of each
 
 ## Where skills live
 
-| Folder                        | What it holds                                                 | Name prefix                           |
-| ----------------------------- | ------------------------------------------------------------- | ------------------------------------- |
-| `skills/central/<name>/`      | Shared skills, available to every repository through profiles | `oak-`, such as `oak-pr-create`       |
-| `skills/repos/<code>/<name>/` | Skills for one repository, its bundle                         | The repository's code, such as `owa-` |
+| Folder                        | What it holds                                               | Name prefix                           |
+| ----------------------------- | ----------------------------------------------------------- | ------------------------------------- |
+| `skills/shared/<name>/`       | Shared skills, available to every repository through groups | `oak-`, such as `oak-pr-create`       |
+| `skills/repos/<code>/<name>/` | Skills for one repository, its bundle                       | The repository's code, such as `owa-` |
 
-A repository's code is the name of its folder under `skills/repos/`: two to four lowercase letters, such as `owa` for Oak-Web-Application, `oc` for oak-components and `ora` for oak-resource-adapter. `oak` is reserved, because a bundle skill would then start with `oak-` and could share a shared skill's name. A new repository folder needs a line in `.github/CODEOWNERS` naming its team and `@oaknational/skills-maintainers`. `oak-skills promote --new --bundle <code>` adds that line with the skills maintainers when it proposes a bundle's first skill, so the team is the part to add.
+A repository's code is the name of its folder under `skills/repos/`: two to four lowercase letters, such as `owa` for Oak-Web-Application, `oc` for oak-components and `ora` for oak-resource-adapter. `oak` is reserved, because a bundle skill would then start with `oak-` and could share a shared skill's name. A new repository folder needs a line in `.github/CODEOWNERS` naming its team and `@oaknational/skills-maintainers`. `oak-skills promote --new --repo <code>` adds that line with the skills maintainers when it proposes a bundle's first skill, so the team is the part to add.
 
 This repository's own skills, such as `skill-authoring`, live in `.agents/skills/` and aren't published. They don't use the `oak-` prefix, which is only for published shared skills.
 
@@ -100,14 +100,14 @@ Agents list skill descriptions within a budget: Claude Code and Codex both allow
 
 So `validate` checks, for each bundle, that its descriptions plus every shared skill's description, counted twice, stay within 8,000 characters. If a change takes a bundle over, shorten descriptions or merge skills that do the same kind of task. The cap will be tuned during the pilot.
 
-## Add the skill to a profile
+## Add the skill to a group
 
-A repository receives the shared skills in the profiles it subscribes to. Profiles are defined in `skills/profiles.json`:
+A repository receives the shared skills in the groups it subscribes to. Groups are defined in `skills/shared/groups.json`:
 
 ```json
 {
   "version": 1,
-  "profiles": {
+  "groups": {
     "base": {
       "description": "Universal SDLC skills for every repository",
       "skills": ["oak-pr-create", "oak-security-review", "oak-sos-draft"]
@@ -116,9 +116,9 @@ A repository receives the shared skills in the profiles it subscribes to. Profil
 }
 ```
 
-- Every shared skill must belong to at least one profile, and a skill can belong to several.
-- Only put a skill in `base` if it genuinely applies to every repository. Skills for some repositories go in a named profile, such as `frontend`, which is added when its first skill lands.
-- Skills in a repository's bundle don't go in profiles. That repository always receives its whole bundle.
+- Every shared skill must belong to at least one group, and a skill can belong to several.
+- Only put a skill in `base` if it genuinely applies to every repository. Skills for some repositories go in a named group, such as `frontend`, which is added when its first skill lands.
+- Skills in a repository's bundle don't go in groups. That repository always receives its whole bundle.
 
 ## Vendor a skill
 
@@ -145,11 +145,11 @@ To replace a skill with another:
 
 The package has one version for every skill. Any change to `skills/`, `templates/` or `src/` needs a changeset, which records the change and the size of version bump it needs. Run `pnpm changeset`, choose the bump and write a one-line summary.
 
-| Bump  | When                                                                                                                             |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Major | A shared skill is removed or renamed, or its description changes what it fires on. Removing a skill from a profile is major too. |
-| Minor | A new skill, shared or in a bundle, a change to when a bundle skill fires, or adding a skill to a profile                        |
-| Patch | Wording changes that don't change when a skill fires                                                                             |
+| Bump  | When                                                                                                                           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Major | A shared skill is removed or renamed, or its description changes what it fires on. Removing a skill from a group is major too. |
+| Minor | A new skill, shared or in a bundle, a change to when a bundle skill fires, or adding a skill to a group                        |
+| Patch | Wording changes that don't change when a skill fires                                                                           |
 
 Until version 1.0.0, record breaking changes as minor, because Changesets would turn a major bump of a 0.x version into 1.0.0. Changes inside a repository's bundle are never major, because they only affect that repository.
 
@@ -158,7 +158,7 @@ Until version 1.0.0, record breaking changes as minor, because Changesets would 
 Run the checks before opening a pull request:
 
 1. `pnpm validate` checks every skill against the rules in this guide.
-2. If you added, removed or renamed a skill, or changed a description or profile, run `pnpm readme:skills` to regenerate the skills table in [the skills index](SKILLS_INDEX.md). `validate` fails if it's out of date.
+2. If you added, removed or renamed a skill, or changed a description or group, run `pnpm readme:skills` to regenerate the skills table in [the skills index](SKILLS_INDEX.md). `validate` fails if it's out of date.
 3. `pnpm lint:md` and `pnpm spell` check the Markdown and spelling.
 
 The git hooks run most of these on every commit, and CI runs all of them on every pull request.

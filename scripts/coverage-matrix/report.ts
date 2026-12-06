@@ -35,7 +35,7 @@ export function renderMarkdown(rows: readonly Row[], generatedAt: Date): string 
     '',
   );
   lines.push(
-    '| Repository | Version | Skills synced from | Profiles | Bundle | Skills | Open update | Last update merged after | Flags |',
+    '| Repository | Version | Skills synced from | Groups | Repo | Skills | Open update | Last update merged after | Flags |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   );
   for (const row of rows) {
@@ -44,8 +44,8 @@ export function renderMarkdown(rows: readonly Row[], generatedAt: Date): string 
         row.repository,
         or(row.version, 'unknown'),
         or(row.syncedVersion, 'not synced'),
-        row.profiles.length === 0 ? 'none' : row.profiles.join(', '),
-        or(row.bundle),
+        row.groups.length === 0 ? 'none' : row.groups.join(', '),
+        or(row.repo),
         row.skills === undefined ? 'none' : String(row.skills),
         row.openUpdate === undefined
           ? 'none'

@@ -13,7 +13,7 @@ afterEach(() => {
 
 function installedIn(
   fixture: FixtureName,
-  oakSkills: unknown = { profiles: ['base'], bundle: 'owa' },
+  oakSkills: unknown = { shared: { groups: ['base'] }, repo: 'owa' },
 ) {
   const repo = createTempRepo(fixture);
   repos.push(repo);
@@ -56,11 +56,11 @@ describe.each<FixtureName>(['single-package', 'settings-only-workspace', 'worksp
       expect(repo.git('status', '--porcelain')).toBe('');
     });
 
-    it('exits 5 on an unknown profile', () => {
-      const { repo, cli } = installedIn(fixture, { profiles: ['nope'] });
+    it('exits 5 on an unknown group', () => {
+      const { repo, cli } = installedIn(fixture, { shared: { groups: ['nope'] } });
       const result = runInstalled(cli, repo.root, 'sync');
       expect(result.code).toBe(5);
-      expect(result.err).toContain('unknown profile "nope"');
+      expect(result.err).toContain('unknown group "nope"');
     });
 
     it('exits 4 when an unmanaged folder blocks a skill', () => {

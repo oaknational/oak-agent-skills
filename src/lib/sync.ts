@@ -17,7 +17,7 @@ import {
   resolveSkills,
   type OakSkillsConfig,
   type ResolvedSkill,
-} from './profiles.ts';
+} from './groups.ts';
 import { findRepositoryRoot, readRootPackageJson } from './root.ts';
 import { applyLinks, linkPath, linkTarget, planLinks, type LinkPlan } from './shims.ts';
 import { assertRealSkillFolders, readSkillFolders, type FolderState } from './skill-folders.ts';
@@ -141,8 +141,8 @@ export function planSync(
     manifestVersion: 1,
     package: { name: info.name, version: info.version },
     config: {
-      profiles: config.profiles,
-      bundle: config.bundle ?? null,
+      groups: config.groups,
+      repo: config.repo ?? null,
       include: config.include,
       exclude: config.exclude,
     },

@@ -48,13 +48,11 @@ const template = (path: string) => readFileSync(join(repoRoot, 'templates', path
 describe('oak-skills init in an empty repository', () => {
   it('creates every file, adds oakSkills with the bundle, and syncs', async () => {
     const { root } = repoFrom();
-    const result = await init(root, '--bundle', 'owa');
+    const result = await init(root, '--repo', 'owa');
     expect(result.code).toBe(0);
     expect(result.out).toContain('Created AGENTS.md');
     expect(result.out).toContain('Created .github/workflows/oak-skills-sync.yml');
-    expect(result.out).toContain(
-      'Added oakSkills to package.json: profiles ["base"], bundle "owa"',
-    );
+    expect(result.out).toContain('Added oakSkills to package.json: groups ["base"], repo "owa"');
     expect(result.out).toContain(
       'Synced 3 skills from version 1.2.3 into .agents/skills/, with links in .claude/skills/.',
     );
@@ -65,43 +63,39 @@ describe('oak-skills init in an empty repository', () => {
     );
     expect(read(root, '.github/dependabot.yml')).toBe(template('dependabot-group.yml'));
     expect(JSON.parse(read(root, 'package.json'))).toMatchObject({
-      oakSkills: { profiles: ['base'], bundle: 'owa', include: [], exclude: [] },
+      oakSkills: { shared: { groups: ['base'], include: [], exclude: [] }, repo: 'owa' },
     });
-    expect(readManifest(root)?.config.bundle).toBe('owa');
+    expect(readManifest(root)?.config.repo).toBe('owa');
   });
 
   it('leaves out the bundle when none is given, and prints the checklist', async () => {
     const { root } = repoFrom();
     const result = await init(root);
     expect(oakSkillsIn(root)).toEqual({
-      profiles: ['base'],
-      include: [],
-      exclude: [],
+      shared: { groups: ['base'], include: [], exclude: [] },
     });
     expect(result.out).toContain('Checklist:\n- [ ] The Oak Agent Skills GitHub App is installed');
     expect(result.out).toContain('- [x] package.json has a packageManager field');
     expect(result.out).not.toContain('To do');
   });
 
-  it('adds each --profile to base', async () => {
+  it('adds each --group to base', async () => {
     const { root } = repoFrom();
-    const result = await init(root, '--profile', 'frontend', '--profile', 'base');
+    const result = await init(root, '--group', 'frontend', '--group', 'base');
     expect(result.code).toBe(0);
-    expect(result.out).toContain('Added oakSkills to package.json: profiles ["base","frontend"]');
+    expect(result.out).toContain('Added oakSkills to package.json: groups ["base","frontend"]');
     expect(result.out).toContain('Synced 3 skills');
     expect(oakSkillsIn(root)).toEqual({
-      profiles: ['base', 'frontend'],
-      include: [],
-      exclude: [],
+      shared: { groups: ['base', 'frontend'], include: [], exclude: [] },
     });
   });
 
-  it('stops on an unknown --profile, and changes nothing', async () => {
+  it('stops on an unknown --group, and changes nothing', async () => {
     const repo = repoFrom();
-    const result = await init(repo.root, '--profile', 'backend');
+    const result = await init(repo.root, '--group', 'backend');
     expect(result.code).toBe(ExitCode.Configuration);
     expect(result.err).toContain(
-      '--profile "backend" isn\'t a profile in version 1.2.3. The profiles are "base", "frontend".',
+      '--group "backend" isn\'t a group in version 1.2.3. The groups are "base", "frontend".',
     );
     expect(repo.git('status', '--porcelain')).toBe('');
   });
@@ -120,12 +114,10 @@ describe('oak-skills init in an empty repository', () => {
 
   it('writes nothing on a dry run, but shows the plan', async () => {
     const repo = repoFrom();
-    const result = await init(repo.root, '--bundle', 'oc', '--dry-run');
+    const result = await init(repo.root, '--repo', 'oc', '--dry-run');
     expect(result.code).toBe(0);
     expect(result.out).toContain('Would create CLAUDE.md');
-    expect(result.out).toContain(
-      'Would add oakSkills to package.json: profiles ["base"], bundle "oc"',
-    );
+    expect(result.out).toContain('Would add oakSkills to package.json: groups ["base"], repo "oc"');
     expect(result.out).toContain('Would sync 3 skills');
     expect(result.out).toContain('Dry run: nothing was changed.');
     expect(repo.git('status', '--porcelain')).toBe('');
@@ -133,7 +125,7 @@ describe('oak-skills init in an empty repository', () => {
 
   it('changes nothing when run a second time', async () => {
     const repo = repoFrom();
-    await init(repo.root, '--bundle', 'owa');
+    await init(repo.root, '--repo', 'owa');
     repo.git('add', '--all');
     repo.git('commit', '--quiet', '--message', 'chore: init');
     const second = await init(repo.root);
@@ -163,7 +155,7 @@ describe('oak-skills init in a repository with its own files', () => {
     expect(result.out).toContain('To do, because init never changes files you already have:');
     expect(result.out).toContain('- CLAUDE.md already exists. Add a line holding just @AGENTS.md');
     expect(result.out).toContain(
-      'give the skills package a group of its own, listed before any other group:\n',
+      'give the skills package a Dependabot group of its own, listed before any other group:\n',
     );
     expect(result.out).not.toContain('check daily');
     expect(result.out).toContain('sets a cooldown, which would hold back every skills release');
@@ -182,37 +174,37 @@ describe('oak-skills init in a repository with its own files', () => {
     expect(existsSync(join(root, '.github/dependabot.yml'))).toBe(false);
   });
 
-  it('keeps existing oakSkills settings, and warns if --bundle differs', async () => {
+  it('keeps existing oakSkills settings, and warns if --repo differs', async () => {
     const { root } = repoFrom();
-    setOakSkills(root, { profiles: ['base', 'frontend'], bundle: 'oc' });
-    const result = await init(root, '--bundle', 'owa');
+    setOakSkills(root, { shared: { groups: ['base', 'frontend'] }, repo: 'oc' });
+    const result = await init(root, '--repo', 'owa');
     expect(oakSkillsIn(root)).toEqual({
-      profiles: ['base', 'frontend'],
-      bundle: 'oc',
+      shared: { groups: ['base', 'frontend'] },
+      repo: 'oc',
     });
     expect(result.out).not.toContain('Added oakSkills');
     expect(result.err).toContain(
-      'package.json already has oakSkills settings, so init left them alone, including the bundle "oc".',
+      'package.json already has oakSkills settings, so init left them alone, including the repo "oc".',
     );
-    expect(readManifest(root)?.config.profiles).toEqual(['base', 'frontend']);
+    expect(readManifest(root)?.config.groups).toEqual(['base', 'frontend']);
   });
 
-  it('keeps existing oakSkills settings, and warns if --profile differs', async () => {
+  it('keeps existing oakSkills settings, and warns if --group differs', async () => {
     const { root } = repoFrom();
-    setOakSkills(root, { profiles: ['base'] });
-    const result = await init(root, '--profile', 'frontend');
-    expect(oakSkillsIn(root)).toEqual({ profiles: ['base'] });
+    setOakSkills(root, { shared: { groups: ['base'] } });
+    const result = await init(root, '--group', 'frontend');
+    expect(oakSkillsIn(root)).toEqual({ shared: { groups: ['base'] } });
     expect(result.err).toContain(
-      'package.json already has oakSkills settings, so init left them alone, including the profiles ["base"].',
+      'package.json already has oakSkills settings, so init left them alone, including the groups ["base"]. Change oakSkills.shared.groups by hand if you need to.',
     );
-    expect((await init(root, '--profile', 'base')).err).not.toContain('including the profiles');
+    expect((await init(root, '--group', 'base')).err).not.toContain('including the groups');
   });
 
-  it('warns about --bundle when the existing settings have no bundle', async () => {
+  it('warns about --repo when the existing settings have no repo', async () => {
     const { root } = repoFrom();
-    setOakSkills(root, { profiles: ['base'] });
-    expect((await init(root, '--bundle', 'owa')).err).toContain(
-      'left them alone, including the bundle.',
+    setOakSkills(root, { shared: { groups: ['base'] } });
+    expect((await init(root, '--repo', 'owa')).err).toContain(
+      'left them alone, including the repo.',
     );
   });
 
@@ -224,7 +216,7 @@ describe('oak-skills init in a repository with its own files', () => {
     );
     await init(root);
     expect(read(root, 'package.json')).toBe(
-      '{\n\t"name": "tabs",\n\t"packageManager": "pnpm@11.2.0",\n\t"oakSkills": {\n\t\t"profiles": [\n\t\t\t"base"\n\t\t],\n\t\t"include": [],\n\t\t"exclude": []\n\t}\n}\n',
+      '{\n\t"name": "tabs",\n\t"packageManager": "pnpm@11.2.0",\n\t"oakSkills": {\n\t\t"shared": {\n\t\t\t"groups": [\n\t\t\t\t"base"\n\t\t\t],\n\t\t\t"include": [],\n\t\t\t"exclude": []\n\t\t}\n\t}\n}\n',
     );
   });
 });
@@ -276,9 +268,9 @@ describe('oak-skills init with settings that would hold back or bundle the packa
         "version: 2\nupdates:\n  - package-ecosystem: npm\n    directory: /\n    groups:\n      npm:\n        patterns: ['*']\n      npm-security:\n        applies-to: security-updates\n        patterns: ['*']\n",
     });
     const { out } = await init(root);
-    expect(out).toContain('give the skills package a group of its own');
+    expect(out).toContain('give the skills package a Dependabot group of its own');
     expect(out).toContain(
-      `.github/dependabot.yml's "npm" and "npm-security" groups take the skills package along with other packages`,
+      `.github/dependabot.yml's "npm" and "npm-security" Dependabot groups take the skills package along with other packages`,
     );
     expect(out).toContain(
       "        exclude-patterns:\n            - '@oaknational/oak-agent-skills'",
@@ -328,19 +320,22 @@ describe('oak-skills init warnings and errors', () => {
     expect(result.out).toContain('- [ ] package.json has a packageManager field');
   });
 
-  it.each(['OWA', 'abcde', 'o'])('rejects the bundle code "%s" with exit code 5', async (code) => {
-    const repo = repoFrom();
-    const result = await init(repo.root, '--bundle', code);
-    expect(result.code).toBe(ExitCode.Configuration);
-    expect(result.err).toContain(`--bundle "${code}" isn't a repository code`);
-    expect(repo.git('status', '--porcelain')).toBe('');
-  });
+  it.each(['OWA', 'abcde', 'o'])(
+    'rejects the repository code "%s" with exit code 5',
+    async (code) => {
+      const repo = repoFrom();
+      const result = await init(repo.root, '--repo', code);
+      expect(result.code).toBe(ExitCode.Configuration);
+      expect(result.err).toContain(`--repo "${code}" isn't a repository code`);
+      expect(repo.git('status', '--porcelain')).toBe('');
+    },
+  );
 
   it('rejects a bundle the package does not have, and writes nothing', async () => {
     const repo = repoFrom();
-    const result = await init(repo.root, '--bundle', 'xyz');
+    const result = await init(repo.root, '--repo', 'xyz');
     expect(result.code).toBe(ExitCode.Configuration);
-    expect(result.err).toContain('unknown bundle "xyz"');
+    expect(result.err).toContain('no bundle for repo "xyz"');
     expect(repo.git('status', '--porcelain')).toBe('');
   });
 
@@ -379,7 +374,7 @@ describe('oak-skills init warnings and errors', () => {
 
   it('passes on a warning from resolving the skills', async () => {
     const { root } = repoFrom();
-    setOakSkills(root, { profiles: ['base'], exclude: ['oak-gamma'] });
-    expect((await init(root)).err).toContain('Warning: exclude lists "oak-gamma"');
+    setOakSkills(root, { shared: { groups: ['base'], exclude: ['oak-gamma'] } });
+    expect((await init(root)).err).toContain('Warning: shared.exclude lists "oak-gamma"');
   });
 });

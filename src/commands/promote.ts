@@ -12,10 +12,10 @@ export const promote: Command = {
   summary:
     'Send a local edit to a skill, or a new skill for this repository, to the central repository as a pull request.',
   usage:
-    'oak-skills promote <name> [--new [--bundle <code>]] [--bump <patch|minor|major>] [--message <text>] [--dry-run]',
+    'oak-skills promote <name> [--new [--repo <code>]] [--bump <patch|minor|major>] [--message <text>] [--dry-run]',
   options: {
     new: { type: 'boolean' },
-    bundle: { type: 'string' },
+    repo: { type: 'string' },
     bump: { type: 'string' },
     message: { type: 'string' },
     'dry-run': { type: 'boolean' },
@@ -35,11 +35,11 @@ export const promote: Command = {
         'For example: oak-skills promote oak-tdd',
       );
     }
-    const bundle = typeof values.bundle === 'string' ? values.bundle : undefined;
-    if (bundle !== undefined && values.new !== true) {
+    const repo = typeof values.repo === 'string' ? values.repo : undefined;
+    if (repo !== undefined && values.new !== true) {
       throw new UsageError(
-        '--bundle only goes with --new, to propose the first skill of a new bundle.',
-        'For example: oak-skills promote ora-lint-rules --new --bundle ora',
+        '--repo only goes with --new, to propose the first skill of a new bundle.',
+        'For example: oak-skills promote ora-lint-rules --new --repo ora',
       );
     }
     const bump = values.bump;
@@ -59,7 +59,7 @@ export const promote: Command = {
       {
         name,
         isNew: values.new === true,
-        bundle,
+        repo,
         bump: bump as Bump | undefined,
         message: typeof values.message === 'string' ? values.message : undefined,
         dryRun,
@@ -105,7 +105,7 @@ export const promote: Command = {
     }
     if (result.newBundle !== undefined) {
       output.out(
-        `Once that release is out, set oakSkills.bundle to "${result.newBundle}" in package.json and run "oak-skills sync" to receive it.`,
+        `Once that release is out, set oakSkills.repo to "${result.newBundle}" in package.json and run "oak-skills sync" to receive it.`,
       );
     }
     return ExitCode.Ok;

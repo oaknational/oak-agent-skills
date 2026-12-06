@@ -2,14 +2,14 @@
   "manifestVersion": 1,
   "package": { "name": "@oaknational/oak-agent-skills", "version": "0.1.0" },
   "config": {
-    "profiles": ["base"],
-    "bundle": "owa",
+    "groups": ["base"],
+    "repo": "owa",
     "include": [],
     "exclude": ["oak-security-review"]
   },
   "skills": {
     "oak-pr-create": {
-      "source": "skills/central/oak-pr-create",
+      "source": "skills/shared/oak-pr-create",
       "files": { "SKILL.md": "0000000000000000000000000000000000000000000000000000000000000000" }
     },
     "owa-routing": {

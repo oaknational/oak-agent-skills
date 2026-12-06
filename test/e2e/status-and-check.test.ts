@@ -24,7 +24,7 @@ function packageAt(version: string): string {
 function syncedRepo(fixture: FixtureName, packageDir?: string) {
   const repo = createTempRepo(fixture);
   cleanups.push(repo.cleanup);
-  setOakSkills(repo.root, { profiles: ['base'], bundle: 'owa' });
+  setOakSkills(repo.root, { shared: { groups: ['base'] }, repo: 'owa' });
   let cli = installPackage(repo.root, packageDir);
   expect(runInstalled(cli, repo.root, 'sync').code).toBe(0);
   repo.git('add', '--all');
@@ -87,9 +87,9 @@ describe.each<FixtureName>(['single-package', 'settings-only-workspace', 'worksp
       expect(run('check').code).toBe(4);
     });
 
-    it('exit code 5 for an unknown profile', () => {
+    it('exit code 5 for an unknown group', () => {
       const { repo, run } = syncedRepo(fixture);
-      setOakSkills(repo.root, { profiles: ['nope'] });
+      setOakSkills(repo.root, { shared: { groups: ['nope'] } });
       expect(run('status').code).toBe(5);
       expect(run('check').code).toBe(5);
     });

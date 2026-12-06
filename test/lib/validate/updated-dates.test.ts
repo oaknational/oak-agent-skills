@@ -35,8 +35,8 @@ function central(): TempRepo {
   return repo;
 }
 
-const SKILL = 'skills/central/oak-example/SKILL.md';
-const GUIDE = 'skills/central/oak-example/references/guide.md';
+const SKILL = 'skills/shared/oak-example/SKILL.md';
+const GUIDE = 'skills/shared/oak-example/references/guide.md';
 
 function dateProblems(root: string, env: NodeJS.ProcessEnv = {}, now?: Date): string[] {
   const { skills } = validateRepository(root, deps, validators, {});
@@ -97,25 +97,25 @@ describe('checkUpdatedDates, against the last commit', () => {
   it('fails a new skill dated in the future', () => {
     const repo = central();
     writeTree(repo.root, {
-      'skills/central/oak-new/SKILL.md': skillText({
+      'skills/shared/oak-new/SKILL.md': skillText({
         name: 'oak-new',
         metadata: "  owner: '@oaknational/skills-maintainers'\n  updated: '2030-01-01'",
       }),
     });
     expect(dateProblems(repo.root, {}, new Date('2026-11-02T10:00:00Z'))).toEqual([
-      "skills/central/oak-new/SKILL.md: has metadata.updated 2030-01-01, which is in the future. Set it to today's date.",
+      "skills/shared/oak-new/SKILL.md: has metadata.updated 2030-01-01, which is in the future. Set it to today's date.",
     ]);
   });
 
   it('passes a new skill with any date up to today', () => {
     const repo = central();
-    writeTree(repo.root, { 'skills/central/oak-new/SKILL.md': skillText({ name: 'oak-new' }) });
+    writeTree(repo.root, { 'skills/shared/oak-new/SKILL.md': skillText({ name: 'oak-new' }) });
     expect(dateProblems(repo.root)).toEqual([]);
   });
 
   it('passes a renamed file in a skill whose date changed', () => {
     const repo = central();
-    repo.git('mv', GUIDE, 'skills/central/oak-example/references/renamed.md');
+    repo.git('mv', GUIDE, 'skills/shared/oak-example/references/renamed.md');
     writeFileSync(
       join(repo.root, SKILL),
       readFileSync(join(repo.root, SKILL), 'utf8').replace(/guide\.md/g, 'renamed.md'),

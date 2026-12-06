@@ -1,4 +1,4 @@
-// Regenerates the skills table in docs/SKILLS_INDEX.md from the skills and skills/profiles.json.
+// Regenerates the skills table in docs/SKILLS_INDEX.md from the skills and skills/shared/groups.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findCentralRoot } from '../src/lib/validate/central-repo.ts';
@@ -15,9 +15,9 @@ import { compileSchemas } from '../src/lib/validate/schemas.ts';
 
 const root = findCentralRoot(process.cwd());
 const deps = await loadDevDependencies();
-const { skills, profiles } = validateRepository(root, deps, compileSchemas(deps));
+const { skills, groups } = validateRepository(root, deps, compileSchemas(deps));
 const file = join(root, SKILLS_INDEX_PATH);
-const updated = replaceSkillsTable(readFileSync(file, 'utf8'), renderSkillsTable(skills, profiles));
+const updated = replaceSkillsTable(readFileSync(file, 'utf8'), renderSkillsTable(skills, groups));
 if (updated === undefined) {
   console.error(`${SKILLS_INDEX_PATH} needs the ${TABLE_START} and ${TABLE_END} markers.`);
   process.exitCode = 1;

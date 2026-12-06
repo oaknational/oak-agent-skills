@@ -7,23 +7,23 @@ import type { Command } from './command.ts';
 export const init: Command = {
   name: 'init',
   summary: 'Set up this repository to receive Oak skills. Only creates what is missing.',
-  usage: 'oak-skills init [--profile <name>]... [--bundle <code>] [--dry-run]',
+  usage: 'oak-skills init [--group <name>]... [--repo <code>] [--dry-run]',
   options: {
-    profile: { type: 'string', multiple: true },
-    bundle: { type: 'string' },
+    group: { type: 'string', multiple: true },
+    repo: { type: 'string' },
     'dry-run': { type: 'boolean' },
   },
   run: ({ cwd, values, output, packageDir }) => {
     const dryRun = values['dry-run'] === true;
-    const bundle = typeof values.bundle === 'string' ? values.bundle : undefined;
-    const profiles = Array.isArray(values.profile)
-      ? values.profile.filter((name) => typeof name === 'string')
+    const repo = typeof values.repo === 'string' ? values.repo : undefined;
+    const groups = Array.isArray(values.group)
+      ? values.group.filter((name) => typeof name === 'string')
       : undefined;
     const plan = planInit(
       cwd,
       {
-        ...(bundle === undefined ? {} : { bundle }),
-        ...(profiles === undefined ? {} : { profiles }),
+        ...(repo === undefined ? {} : { repo }),
+        ...(groups === undefined ? {} : { groups }),
       },
       packageDir,
     );
@@ -38,9 +38,9 @@ export const init: Command = {
       );
     }
     if (plan.addConfig !== undefined) {
-      const { profiles, bundle: code } = plan.addConfig;
+      const { groups, repo: code } = plan.addConfig;
       output.out(
-        `${verb('Added', 'Would add')} oakSkills to package.json: profiles ${JSON.stringify(profiles)}${code === undefined ? '' : `, bundle "${code}"`}`,
+        `${verb('Added', 'Would add')} oakSkills to package.json: groups ${JSON.stringify(groups)}${code === undefined ? '' : `, repo "${code}"`}`,
       );
     }
     const { sync } = plan;

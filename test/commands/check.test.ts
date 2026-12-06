@@ -15,7 +15,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-function synced(oakSkills: unknown = { profiles: ['base'] }): TempRepo {
+function synced(oakSkills: unknown = { shared: { groups: ['base'] } }): TempRepo {
   const repo = createTempRepo('single-package');
   cleanups.push(repo.cleanup);
   setOakSkills(repo.root, oakSkills);
@@ -42,7 +42,7 @@ describe('oak-skills check', () => {
   });
 
   it('says "1 skill" for a single skill', async () => {
-    const { root } = synced({ profiles: [], include: ['oak-beta'] });
+    const { root } = synced({ shared: { groups: [], include: ['oak-beta'] } });
     expect((await check(root)).out).toBe('oak-skills check passed: 1 skill match version 1.2.3.');
   });
 
@@ -136,7 +136,7 @@ describe('oak-skills check', () => {
 
   it('fails with exit code 5 on a configuration problem', async () => {
     const { root } = synced();
-    setOakSkills(root, { profiles: ['base'], bundle: 'nope' });
+    setOakSkills(root, { shared: { groups: ['base'] }, repo: 'nope' });
     const result = await check(root);
     expect(result.code).toBe(5);
     expect(result.err).toContain('Fix: correct the oakSkills settings in the root package.json.');
@@ -164,7 +164,7 @@ describe('oak-skills check', () => {
   it('fails with exit code 6 when AGENTS.md files pass 32 KiB on a path, above every other code', async () => {
     const { root } = synced();
     writeTree(root, { 'AGENTS.md': 'x'.repeat(30_000), 'docs/AGENTS.md': 'y'.repeat(3_000) });
-    setOakSkills(root, { profiles: ['nope'] });
+    setOakSkills(root, { shared: { groups: ['nope'] } });
     const result = await check(root);
     expect(result.code).toBe(6);
     expect(result.err).toContain(

@@ -7,7 +7,7 @@ import { LINKS_DIR, SKILLS_DIR } from './manifest.ts';
 import { OakSkillsError } from './errors.ts';
 import { ExitCode } from './exit-codes.ts';
 import { readPackageInfo } from './package-info.ts';
-import { readOakSkillsConfig, type OakSkillsConfig } from './profiles.ts';
+import { readOakSkillsConfig, type OakSkillsConfig } from './groups.ts';
 import { findRepositoryRoot, isPnpmWorkspace, readRootPackageJson } from './root.ts';
 import { PACKAGE_NAME, readDependabot, readReleaseAge } from './settings-files.ts';
 import { BUNDLE_CODE } from './validate/central-repo.ts';
@@ -102,7 +102,7 @@ function ignoredSkillFolderAdvice(root: string): string[] {
     );
 }
 
-const GROUP_SNIPPET = `    groups:
+const DEPENDABOT_GROUP_SNIPPET = `    groups:
       oak-agent-skills:
         patterns:
           - '${PACKAGE_NAME}'`;
@@ -112,13 +112,13 @@ function dependabotAdvice(text: string): string[] {
   const advice: string[] = [];
   if (!settings.ownGroupFirst) {
     advice.push(
-      `.github/dependabot.yml already exists. In its npm update, give the skills package a group of its own, listed before any other group:\n${GROUP_SNIPPET}`,
+      `.github/dependabot.yml already exists. In its npm update, give the skills package a Dependabot group of its own, listed before any other group:\n${DEPENDABOT_GROUP_SNIPPET}`,
     );
   }
-  if (settings.catchAllGroups.length > 0) {
-    const names = andList(settings.catchAllGroups.map((name) => `"${name}"`));
+  if (settings.catchAllDependabotGroups.length > 0) {
+    const names = andList(settings.catchAllDependabotGroups.map((name) => `"${name}"`));
     advice.push(
-      `.github/dependabot.yml's ${names} ${settings.catchAllGroups.length === 1 ? 'group takes' : 'groups take'} the skills package along with other packages, for version or security updates. Exclude it from each, so its updates always arrive on their own:\n        exclude-patterns:\n          - '${PACKAGE_NAME}'`,
+      `.github/dependabot.yml's ${names} ${settings.catchAllDependabotGroups.length === 1 ? 'Dependabot group takes' : 'Dependabot groups take'} the skills package along with other packages, for version or security updates. Exclude it from each, so its updates always arrive on their own:\n        exclude-patterns:\n          - '${PACKAGE_NAME}'`,
     );
   }
   if (settings.hasCooldown && !settings.cooldownExempt) {
@@ -131,7 +131,7 @@ function dependabotAdvice(text: string): string[] {
 
 export function planInit(
   cwd: string,
-  options: { bundle?: string; profiles?: string[] } = {},
+  options: { repo?: string; groups?: string[] } = {},
   packageDir: string = PACKAGE_DIR,
 ): InitPlan {
   const root = findRepositoryRoot(cwd);
@@ -139,41 +139,41 @@ export function planInit(
   const warnings: string[] = [];
   const toDo: string[] = [];
 
-  if (options.bundle !== undefined && !BUNDLE_CODE.test(options.bundle)) {
+  if (options.repo !== undefined && !BUNDLE_CODE.test(options.repo)) {
     throw new OakSkillsError(
-      `--bundle "${options.bundle}" isn't a repository code. Codes are two to four lowercase letters, such as "owa".`,
+      `--repo "${options.repo}" isn't a repository code. Codes are two to four lowercase letters, such as "owa".`,
       { exitCode: ExitCode.Configuration },
     );
   }
-  const known = readCatalogue(packageDir).profiles;
-  const unknown = (options.profiles ?? []).find((profile) => !known.has(profile));
+  const known = readCatalogue(packageDir).groups;
+  const unknown = (options.groups ?? []).find((group) => !known.has(group));
   if (unknown !== undefined) {
     throw new OakSkillsError(
-      `--profile "${unknown}" isn't a profile in version ${readPackageInfo(pathToFileURL(join(packageDir, 'package.json'))).version}. The profiles are ${[...known.keys()].map((name) => `"${name}"`).join(', ')}.`,
+      `--group "${unknown}" isn't a group in version ${readPackageInfo(pathToFileURL(join(packageDir, 'package.json'))).version}. The groups are ${[...known.keys()].map((name) => `"${name}"`).join(', ')}.`,
       { exitCode: ExitCode.Configuration },
     );
   }
-  const profiles = [...new Set(['base', ...(options.profiles ?? [])])];
+  const groups = [...new Set(['base', ...(options.groups ?? [])])];
 
   let config: OakSkillsConfig;
   let addConfig: OakSkillsConfig | undefined;
   if (packageJson.oakSkills === undefined) {
-    config = { profiles, bundle: options.bundle, include: [], exclude: [] };
+    config = { groups, repo: options.repo, include: [], exclude: [] };
     addConfig = config;
   } else {
     config = readOakSkillsConfig(packageJson);
-    if (options.bundle !== undefined && options.bundle !== config.bundle) {
+    if (options.repo !== undefined && options.repo !== config.repo) {
       warnings.push(
-        `package.json already has oakSkills settings, so init left them alone, including the bundle${config.bundle === undefined ? '' : ` "${config.bundle}"`}. Change oakSkills.bundle by hand if you need to.`,
+        `package.json already has oakSkills settings, so init left them alone, including the repo${config.repo === undefined ? '' : ` "${config.repo}"`}. Change oakSkills.repo by hand if you need to.`,
       );
     }
-    const existing = config.profiles;
+    const existing = config.groups;
     if (
-      options.profiles !== undefined &&
-      (profiles.length !== existing.length || profiles.some((name) => !existing.includes(name)))
+      options.groups !== undefined &&
+      (groups.length !== existing.length || groups.some((name) => !existing.includes(name)))
     ) {
       warnings.push(
-        `package.json already has oakSkills settings, so init left them alone, including the profiles ${JSON.stringify(existing)}. Change oakSkills.profiles by hand if you need to.`,
+        `package.json already has oakSkills settings, so init left them alone, including the groups ${JSON.stringify(existing)}. Change oakSkills.shared.groups by hand if you need to.`,
       );
     }
   }
@@ -274,10 +274,8 @@ function writePackageJson(root: string, config: OakSkillsConfig): void {
   const indent = /^\{\r?\n([ \t]+)"/.exec(text)?.[1] ?? '  ';
   const packageJson = JSON.parse(text) as Record<string, unknown>;
   packageJson.oakSkills = {
-    profiles: config.profiles,
-    ...(config.bundle === undefined ? {} : { bundle: config.bundle }),
-    include: config.include,
-    exclude: config.exclude,
+    shared: { groups: config.groups, include: config.include, exclude: config.exclude },
+    ...(config.repo === undefined ? {} : { repo: config.repo }),
   };
   writeFileSync(file, `${JSON.stringify(packageJson, null, indent)}\n`);
 }

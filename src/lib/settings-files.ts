@@ -100,13 +100,13 @@ export function readReleaseAge(workspaceYaml: string): ReleaseAge {
 export interface DependabotSettings {
   // The root npm update puts the package in a group of its own before any group that takes it.
   ownGroupFirst: boolean;
-  catchAllGroups: string[];
+  catchAllDependabotGroups: string[];
   // Whether the root npm update sets a cooldown, and whether it exempts the package.
   hasCooldown: boolean;
   cooldownExempt: boolean;
 }
 
-interface Group {
+interface DependabotGroup {
   name: string;
   patterns: string[] | undefined;
   excludePatterns: string[];
@@ -161,7 +161,7 @@ function coversRoot(entry: Line[]): boolean {
   return directories.some((dir) => dir === '/' || dir.startsWith('/**') || dir.startsWith('**'));
 }
 
-function groupsIn(entry: Line[]): Group[] {
+function dependabotGroupsIn(entry: Line[]): DependabotGroup[] {
   const { indent } = topLevel(entry);
   const start = entry.findIndex(
     (line) => line.indent === indent && keyValue(line, 'groups') !== undefined,
@@ -195,12 +195,12 @@ function groupsIn(entry: Line[]): Group[] {
   });
 }
 
-const takesPackage = (group: Group) =>
+const takesPackage = (group: DependabotGroup) =>
   !group.productionOnly &&
   !group.excludePatterns.some((pattern) => matchesPackage(pattern)) &&
   (group.patterns === undefined || group.patterns.some((pattern) => matchesPackage(pattern)));
 
-const isOwnGroup = (group: Group) =>
+const isOwnGroup = (group: DependabotGroup) =>
   group.patterns !== undefined &&
   group.patterns.length > 0 &&
   group.patterns.every((pattern) => !pattern.includes('*') && matchesPackage(pattern));
@@ -213,16 +213,16 @@ export function readDependabot(dependabotYaml: string): DependabotSettings {
   const entries = root.length > 0 ? root : npm;
 
   let ownGroupFirst = entries.length > 0;
-  const catchAllGroups: string[] = [];
+  const catchAllDependabotGroups: string[] = [];
   for (const entry of entries) {
-    const groups = groupsIn(entry).filter(takesPackage);
+    const groups = dependabotGroupsIn(entry).filter(takesPackage);
     const versionGroups = groups.filter((group) => !group.securityUpdates);
     const ownIndex = versionGroups.findIndex(isOwnGroup);
     if (ownIndex !== 0) ownGroupFirst = false;
     const before = ownIndex === -1 ? versionGroups : versionGroups.slice(0, ownIndex);
     const security = groups.filter((group) => group.securityUpdates && !isOwnGroup(group));
     for (const group of [...before, ...security]) {
-      if (!catchAllGroups.includes(group.name)) catchAllGroups.push(group.name);
+      if (!catchAllDependabotGroups.includes(group.name)) catchAllDependabotGroups.push(group.name);
     }
   }
 
@@ -243,7 +243,7 @@ export function readDependabot(dependabotYaml: string): DependabotSettings {
   const set = cooldowns.filter((exclude) => exclude !== undefined);
   return {
     ownGroupFirst,
-    catchAllGroups,
+    catchAllDependabotGroups,
     hasCooldown: set.length > 0,
     cooldownExempt:
       set.length > 0 && set.every((exclude) => exclude.some((pattern) => matchesPackage(pattern))),

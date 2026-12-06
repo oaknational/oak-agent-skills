@@ -18,7 +18,7 @@ import { ExitCode } from './exit-codes.ts';
 import { runGit } from './git.ts';
 import { CENTRAL_REPO, type GitHub } from './github.ts';
 import { LINKS_DIR, readManifest, SKILLS_DIR } from './manifest.ts';
-import { readOakSkillsConfig } from './profiles.ts';
+import { readOakSkillsConfig } from './groups.ts';
 import type { Prompt } from './prompt.ts';
 import { findRepositoryRoot, readRootPackageJson } from './root.ts';
 import { readDraft } from './skill-folders.ts';
@@ -41,7 +41,7 @@ Until version 1.0.0, a major change is recorded as minor, but its title still ma
 export interface PromoteOptions {
   name: string;
   isNew: boolean;
-  bundle: string | undefined;
+  repo: string | undefined;
   bump: Bump | undefined;
   message: string | undefined;
   dryRun: boolean;
@@ -272,34 +272,34 @@ function bundleFor(
   if (configured !== undefined) {
     if (requested !== undefined && requested !== configured) {
       throw new OakSkillsError(
-        `oakSkills already names the bundle "${configured}", so --bundle "${requested}" doesn't apply.`,
-        { exitCode: ExitCode.Usage, hint: 'Leave out --bundle.' },
+        `oakSkills already names the repo "${configured}", so --repo "${requested}" doesn't apply.`,
+        { exitCode: ExitCode.Usage, hint: 'Leave out --repo.' },
       );
     }
     if (!readCatalogue(packageDir).bundles.has(configured)) {
       throw fail(
-        `oakSkills.bundle names "${configured}", which the installed package doesn't have yet.`,
-        `To propose its first skill, remove oakSkills.bundle from package.json, then run promote --new with --bundle ${configured}.`,
+        `oakSkills.repo is "${configured}", but the installed package has no bundle for it yet.`,
+        `To propose its first skill, remove oakSkills.repo from package.json, then run promote --new with --repo ${configured}.`,
       );
     }
     return { code: configured, isNew: false };
   }
   if (requested === undefined) {
     throw fail(
-      "promote --new proposes a skill for this repository's bundle, but oakSkills names no bundle.",
-      'For the first skill of a new bundle, pass --bundle with the repository code the skills maintainers gave you. Otherwise set oakSkills.bundle in package.json.',
+      "promote --new proposes a skill for this repository's bundle, but oakSkills names no repo.",
+      'For the first skill of a new bundle, pass --repo with the repository code the skills maintainers gave you. Otherwise set oakSkills.repo in package.json.',
     );
   }
   if (!BUNDLE_CODE.test(requested) || requested === 'oak') {
     throw new OakSkillsError(
-      `--bundle "${requested}" isn't a repository code. Codes are two to four lowercase letters, such as "owa", and "oak" is reserved.`,
+      `--repo "${requested}" isn't a repository code. Codes are two to four lowercase letters, such as "owa", and "oak" is reserved.`,
       { exitCode: ExitCode.Usage },
     );
   }
   if (readCatalogue(packageDir).bundles.has(requested)) {
     throw fail(
       `The installed package already has the "${requested}" bundle.`,
-      `Set oakSkills.bundle to "${requested}" in package.json and run "oak-skills sync", then run promote --new without --bundle.`,
+      `Set oakSkills.repo to "${requested}" in package.json and run "oak-skills sync", then run promote --new without --repo.`,
     );
   }
   return { code: requested, isNew: true };
@@ -318,7 +318,7 @@ function locateDraft(
   requestedBundle: string | undefined,
 ): Located {
   const config = readOakSkillsConfig(readRootPackageJson(root));
-  const bundle = bundleFor(packageDir, config.bundle, requestedBundle);
+  const bundle = bundleFor(packageDir, config.repo, requestedBundle);
   if (!name.startsWith(`${bundle.code}-`)) {
     throw fail(
       `${name} must start with "${bundle.code}-", this repository's code, to join its bundle.`,
@@ -459,7 +459,7 @@ export async function promote(
   runGit(['--version'], ctx.cwd);
   const root = findRepositoryRoot(ctx.cwd);
   const located = options.isNew
-    ? locateDraft(root, packageDir, options.name, options.bundle)
+    ? locateDraft(root, packageDir, options.name, options.repo)
     : locateEdit(root, packageDir, options.name);
 
   if (!options.dryRun) {

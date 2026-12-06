@@ -35,7 +35,7 @@ function packageJson(overrides: Record<string, unknown> = {}): string {
     name: 'x',
     packageManager: 'pnpm@11.2.0',
     devDependencies: { [PACKAGE]: '1.2.3' },
-    oakSkills: { profiles: ['base'] },
+    oakSkills: { shared: { groups: ['base'] } },
     ...overrides,
   });
 }
@@ -79,7 +79,7 @@ describe('collect', () => {
       'oak-web': {
         files: {
           'package.json': packageJson({
-            oakSkills: { profiles: ['base', 'frontend'], bundle: 'owa' },
+            oakSkills: { shared: { groups: ['base', 'frontend'] }, repo: 'owa' },
           }),
           'pnpm-lock.yaml': lockfile({
             '.': { [PACKAGE]: '1.2.3(typescript@6.0.3)', react: '19.0.0' },
@@ -121,8 +121,8 @@ describe('collect', () => {
       repository: 'oak-web',
       version: '1.2.3',
       syncedVersion: '1.2.0',
-      profiles: ['base', 'frontend'],
-      bundle: 'owa',
+      groups: ['base', 'frontend'],
+      repo: 'owa',
       skills: 2,
       openUpdate: { number: 9, days: 3 },
       lastMergeDays: 2,
@@ -159,7 +159,7 @@ describe('collect', () => {
     expect(all.map((row) => row.repository)).toEqual(['oak-agent-skills-sandbox']);
   });
 
-  it('flags a UI framework anywhere in a workspace without the frontend profile', async () => {
+  it('flags a UI framework anywhere in a workspace without the frontend group', async () => {
     const all = await rows({
       workspace: {
         files: {
@@ -171,15 +171,15 @@ describe('collect', () => {
         },
       },
     });
-    expect(flagsOf(all, 'workspace')).toEqual([
-      'Uses react-dom, next but not the frontend profile',
-    ]);
+    expect(flagsOf(all, 'workspace')).toEqual(['Uses react-dom, next but not the frontend group']);
   });
 
-  it('flags two repositories claiming the same bundle', async () => {
+  it('flags two repositories claiming the same repo', async () => {
     const repo = {
       files: {
-        'package.json': packageJson({ oakSkills: { profiles: ['base'], bundle: 'oc' } }),
+        'package.json': packageJson({
+          oakSkills: { shared: { groups: ['base'] }, repo: 'oc' },
+        }),
         'pnpm-lock.yaml': lockfile(ours),
       },
     };
@@ -188,8 +188,8 @@ describe('collect', () => {
       'repo-b': repo,
       'repo-c': { files: { 'package.json': packageJson(), 'pnpm-lock.yaml': lockfile(ours) } },
     });
-    expect(flagsOf(all, 'repo-a')).toEqual(['Bundle "oc" is also claimed by repo-b']);
-    expect(flagsOf(all, 'repo-b')).toEqual(['Bundle "oc" is also claimed by repo-a']);
+    expect(flagsOf(all, 'repo-a')).toEqual(['Repo "oc" is also claimed by repo-b']);
+    expect(flagsOf(all, 'repo-b')).toEqual(['Repo "oc" is also claimed by repo-a']);
     expect(flagsOf(all, 'repo-c')).toEqual([]);
   });
 
@@ -297,12 +297,12 @@ describe('collect', () => {
     const [row] = await rows({
       odd: {
         files: {
-          'package.json': packageJson({ oakSkills: { profiles: 'base', bundle: 3 } }),
+          'package.json': packageJson({ oakSkills: { shared: { groups: 'base' }, repo: 3 } }),
           'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",
         },
       },
     });
-    expect(row).toMatchObject({ profiles: [], bundle: undefined, version: undefined });
+    expect(row).toMatchObject({ groups: [], repo: undefined, version: undefined });
   });
 
   it('copes with a package.json with no oakSkills settings', async () => {
@@ -314,7 +314,7 @@ describe('collect', () => {
         },
       },
     });
-    expect(row?.profiles).toEqual([]);
+    expect(row?.groups).toEqual([]);
   });
 });
 
@@ -324,8 +324,8 @@ describe('the report', () => {
       repository: 'a',
       version: '1.2.3',
       syncedVersion: '1.2.3',
-      profiles: ['base'],
-      bundle: 'owa',
+      groups: ['base'],
+      repo: 'owa',
       skills: 3,
       openUpdate: { number: 4, days: 2 },
       lastMergeDays: 1,
@@ -335,8 +335,8 @@ describe('the report', () => {
       repository: 'b',
       version: undefined,
       syncedVersion: undefined,
-      profiles: [],
-      bundle: undefined,
+      groups: [],
+      repo: undefined,
       skills: undefined,
       openUpdate: undefined,
       lastMergeDays: undefined,
@@ -346,8 +346,8 @@ describe('the report', () => {
       repository: 'c',
       version: '1.2.3',
       syncedVersion: '1.2.0',
-      profiles: ['base', 'frontend'],
-      bundle: undefined,
+      groups: ['base', 'frontend'],
+      repo: undefined,
       skills: 2,
       openUpdate: undefined,
       lastMergeDays: undefined,
@@ -367,7 +367,7 @@ describe('the report', () => {
     expect(markdown).toContain('Versions in use: 1.2.3 (2), unknown (1).');
     expect(markdown).toContain('Repositories with flags to look at: 1.');
     expect(markdown).toContain(
-      '| Repository | Version | Skills synced from | Profiles | Bundle | Skills | Open update | Last update merged after | Flags |\n| --- |',
+      '| Repository | Version | Skills synced from | Groups | Repo | Skills | Open update | Last update merged after | Flags |\n| --- |',
     );
     expect(markdown).toContain(
       '| a | 1.2.3 | 1.2.3 | base | owa | 3 | #4, open 2 days | 1 days | none |',

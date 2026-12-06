@@ -31,7 +31,7 @@ afterEach(() => {
 function setUp(): { repo: TempRepo; remote: CentralRemote } {
   const repo = createTempRepo('single-package');
   cleanups.push(repo.cleanup);
-  setOakSkills(repo.root, { profiles: ['base'], bundle: 'owa' });
+  setOakSkills(repo.root, { shared: { groups: ['base'] }, repo: 'owa' });
   applySync(planSync(repo.root, packageFixture));
   const file = join(repo.root, '.agents/skills/oak-beta/SKILL.md');
   writeFileSync(
@@ -60,8 +60,8 @@ describe('oak-skills promote', () => {
     [['oak-a', 'oak-b'], 'promote needs exactly one skill name.'],
     [['oak-beta', '--bump', 'huge'], '--bump must be patch, minor or major, not "huge".'],
     [
-      ['oak-beta', '--bundle', 'ora'],
-      '--bundle only goes with --new, to propose the first skill of a new bundle.',
+      ['oak-beta', '--repo', 'ora'],
+      '--repo only goes with --new, to propose the first skill of a new bundle.',
     ],
   ])('rejects %j with the usage exit code', async (args, message) => {
     const { repo, remote } = setUp();
@@ -152,8 +152,8 @@ describe('oak-skills promote', () => {
     const { repo, remote } = setUp();
     remote.commitToMain(
       {
-        'skills/central/oak-beta/SKILL.md': readFileSync(
-          join(packageFixture, 'skills/central/oak-beta/SKILL.md'),
+        'skills/shared/oak-beta/SKILL.md': readFileSync(
+          join(packageFixture, 'skills/shared/oak-beta/SKILL.md'),
           'utf8',
         ).replace('Beta guidance.', 'Different beta guidance.'),
       },
@@ -199,10 +199,10 @@ describe('oak-skills promote', () => {
 
   it('says how to receive the first skill of a new bundle, on a dry run and after promoting it', async () => {
     const { repo, remote } = setUp();
-    setOakSkills(repo.root, { profiles: ['base'] });
+    setOakSkills(repo.root, { shared: { groups: ['base'] } });
     applySync(planSync(repo.root, packageFixture));
     writeTree(repo.root, { '.agents/skills/ora-lint/SKILL.md': skillText({ name: 'ora-lint' }) });
-    const args = ['ora-lint', '--new', '--bundle', 'ora', '--message', 'Add lint guidance'];
+    const args = ['ora-lint', '--new', '--repo', 'ora', '--message', 'Add lint guidance'];
     const dry = await promote(repo.root, fakeGitHub(remote), ...args, '--dry-run');
     expect(dry.out).toContain(
       'Would add a CODEOWNERS line for skills/repos/ora/ naming the skills maintainers, and ora to cspell-words.txt.',
@@ -210,7 +210,7 @@ describe('oak-skills promote', () => {
     const result = await promote(repo.root, fakeGitHub(remote), ...args);
     expect(result.code).toBe(0);
     expect(result.out).toContain(
-      'Once that release is out, set oakSkills.bundle to "ora" in package.json and run "oak-skills sync" to receive it.',
+      'Once that release is out, set oakSkills.repo to "ora" in package.json and run "oak-skills sync" to receive it.',
     );
   });
 });

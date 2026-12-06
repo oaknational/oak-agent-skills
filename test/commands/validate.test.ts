@@ -34,10 +34,10 @@ describe('oak-skills validate', () => {
     const repo = createTempRepo('central-repo');
     repos.push(repo);
     writeTree(repo.root, {
-      'skills/central/code-review/SKILL.md': skillText({ name: 'code-review' }),
+      'skills/shared/code-review/SKILL.md': skillText({ name: 'code-review' }),
     });
     writeFileSync(
-      join(repo.root, 'skills/central/oak-example/SKILL.md'),
+      join(repo.root, 'skills/shared/oak-example/SKILL.md'),
       skillText({ body: 'Run !`ls` first.' }),
     );
     const result = await validateIn(repo.root);
@@ -45,10 +45,10 @@ describe('oak-skills validate', () => {
     expect(result.out).toBe('');
     expect(result.err).toBe(
       [
-        'skills/central/code-review: is a shared skill, so its name must start with "oak-"',
-        'skills/central/oak-example/SKILL.md:10: uses the !`command` syntax, which Claude Code runs as a shell command before the skill reaches the model',
-        "skills/profiles.json: doesn't list code-review in any profile, so no repository could receive it",
-        "skills/central/oak-example/SKILL.md: has changed since the last commit, but metadata.updated is still 2025-06-01. Set it to today's date.",
+        'skills/shared/code-review: is a shared skill, so its name must start with "oak-"',
+        'skills/shared/oak-example/SKILL.md:10: uses the !`command` syntax, which Claude Code runs as a shell command before the skill reaches the model',
+        "skills/shared/groups.json: doesn't list code-review in any group, so no repository could receive it",
+        "skills/shared/oak-example/SKILL.md: has changed since the last commit, but metadata.updated is still 2025-06-01. Set it to today's date.",
         'docs/SKILLS_INDEX.md: has an out-of-date skills table. Run pnpm readme:skills.',
         '',
         'Found 5 problems in 2 skills.',
@@ -98,15 +98,15 @@ describe('oak-skills validate', () => {
     const repo = createTempRepo('central-repo');
     repos.push(repo);
     writeTree(repo.root, {
-      'skills/central/oak-bad/SKILL.md': skillText({ name: 'oak-bad', body: 'Run !`ls`.' }),
-      'skills/central/oak-other/SKILL.md': skillText({ name: 'oak-other', body: 'Run !`pwd`.' }),
+      'skills/shared/oak-bad/SKILL.md': skillText({ name: 'oak-bad', body: 'Run !`ls`.' }),
+      'skills/shared/oak-other/SKILL.md': skillText({ name: 'oak-other', body: 'Run !`pwd`.' }),
     });
     const captured = capture();
     const code = await run(
       [
         'validate',
-        join(repo.root, 'skills/central/oak-bad/SKILL.md'),
-        'skills/central/oak-example',
+        join(repo.root, 'skills/shared/oak-bad/SKILL.md'),
+        'skills/shared/oak-example',
         'docs/SKILLS_INDEX.md',
       ],
       captured.output,
@@ -114,10 +114,12 @@ describe('oak-skills validate', () => {
     );
     expect(code).toBe(1);
     expect(captured.err()).toContain(
-      'skills/central/oak-bad/SKILL.md:10: uses the !`command` syntax',
+      'skills/shared/oak-bad/SKILL.md:10: uses the !`command` syntax',
     );
     expect(captured.err()).not.toContain('oak-other/SKILL.md');
-    expect(captured.err()).toContain("skills/profiles.json: doesn't list oak-other in any profile");
+    expect(captured.err()).toContain(
+      "skills/shared/groups.json: doesn't list oak-other in any group",
+    );
     expect(captured.err()).toContain('docs/SKILLS_INDEX.md: has an out-of-date skills table.');
   });
 
@@ -126,7 +128,7 @@ describe('oak-skills validate', () => {
     repos.push(repo);
     const captured = capture();
     expect(
-      await run(['validate', 'skills/central/oak-example/SKILL.md'], captured.output, {
+      await run(['validate', 'skills/shared/oak-example/SKILL.md'], captured.output, {
         cwd: repo.root,
       }),
     ).toBe(0);

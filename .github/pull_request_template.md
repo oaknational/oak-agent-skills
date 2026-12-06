@@ -7,7 +7,7 @@ Pull requests are squash-merged, so the title becomes the commit on main. -->
 
 ## Skills affected
 
-<!-- For example skills/central/oak-security-review -->
+<!-- For example skills/shared/oak-security-review -->
 
 ## Origin
 

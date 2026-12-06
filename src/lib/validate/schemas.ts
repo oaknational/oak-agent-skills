@@ -6,7 +6,7 @@ import type { DevDependencies } from './dev-dependencies.ts';
 // in both src/lib/validate and dist/lib/validate.
 const schemaDir = new URL('../../../schema/', import.meta.url);
 
-export type SchemaName = 'frontmatter' | 'profiles' | 'manifest';
+export type SchemaName = 'frontmatter' | 'groups' | 'manifest';
 
 export interface SchemaProblem {
   path: string;
@@ -50,7 +50,7 @@ export function compileSchemas(
   };
   return {
     frontmatter: compile('frontmatter'),
-    profiles: compile('profiles'),
+    groups: compile('groups'),
     manifest: compile('manifest'),
   };
 }

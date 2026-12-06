@@ -31,7 +31,7 @@ describe('checkCodeowners', () => {
   });
 
   it('fails a line without the skills maintainers', () => {
-    withCodeowners('* @oaknational/skills-maintainers\n/skills/central/ @oaknational/engineers\n');
+    withCodeowners('* @oaknational/skills-maintainers\n/skills/shared/ @oaknational/engineers\n');
     expect(checkCodeowners(root, [])).toEqual([
       {
         file: '.github/CODEOWNERS:2',

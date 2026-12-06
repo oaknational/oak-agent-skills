@@ -11,7 +11,7 @@ export interface SkillLocation {
   name: string;
   // The repository code for a skill in skills/repos/<code>/, or undefined for a shared skill.
   bundle: string | undefined;
-  // Relative to the repository root, such as skills/central/oak-security-review.
+  // Relative to the repository root, such as skills/shared/oak-security-review.
   path: string;
 }
 
@@ -42,11 +42,17 @@ function sortedEntries(folder: string): Dirent[] {
   return readdirSync(folder, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
-function subfolders(root: string, relative: string, problems: Problem[]): string[] {
+function subfolders(
+  root: string,
+  relative: string,
+  problems: Problem[],
+  allowedFiles: string[] = [],
+): string[] {
   const names: string[] = [];
   for (const entry of sortedEntries(join(root, relative))) {
     if (entry.isDirectory()) names.push(entry.name);
-    else problems.push({ file: `${relative}/${entry.name}`, message: 'should be a skill folder' });
+    else if (!allowedFiles.includes(entry.name))
+      problems.push({ file: `${relative}/${entry.name}`, message: 'should be a skill folder' });
   }
   return names;
 }
@@ -58,23 +64,23 @@ export function findSkills(root: string): { skills: SkillLocation[]; problems: P
 
   for (const entry of sortedEntries(join(root, 'skills'))) {
     const known =
-      (entry.isDirectory() && (entry.name === 'central' || entry.name === 'repos')) ||
-      (entry.isFile() && entry.name === 'profiles.json');
+      (entry.isDirectory() && (entry.name === 'shared' || entry.name === 'repos')) ||
+      (entry.isFile() && entry.name === 'README.md');
     if (!known) {
       problems.push({
         file: `skills/${entry.name}`,
-        message: "isn't expected here. skills/ holds only central/, repos/ and profiles.json.",
+        message: "isn't expected here. skills/ holds only shared/, repos/ and README.md.",
       });
     }
   }
 
-  if (existsSync(join(root, 'skills/central'))) {
-    for (const name of subfolders(root, 'skills/central', problems)) {
-      skills.push({ name, bundle: undefined, path: `skills/central/${name}` });
+  if (existsSync(join(root, 'skills/shared'))) {
+    for (const name of subfolders(root, 'skills/shared', problems, ['groups.json'])) {
+      skills.push({ name, bundle: undefined, path: `skills/shared/${name}` });
     }
   }
   if (existsSync(join(root, 'skills/repos'))) {
-    for (const code of subfolders(root, 'skills/repos', problems)) {
+    for (const code of subfolders(root, 'skills/repos', problems, ['README.md'])) {
       if (!BUNDLE_CODE.test(code)) {
         problems.push({
           file: `skills/repos/${code}`,

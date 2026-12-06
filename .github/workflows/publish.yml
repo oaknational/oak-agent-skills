@@ -116,7 +116,7 @@ jobs:
           while read -r dir; do
             skill-scanner scan "$dir" --policy .github/skill-scanner-policy.yaml \
               --fail-on-severity high --format table || status=1
-          done < <(find skills/central skills/repos -mindepth 2 -maxdepth 3 -name SKILL.md -exec dirname {} + 2>/dev/null | sort -u)
+          done < <(find skills/shared skills/repos -mindepth 2 -maxdepth 3 -name SKILL.md -exec dirname {} + 2>/dev/null | sort -u)
           exit "$status"
       - run: pnpm validate
       - run: pnpm test

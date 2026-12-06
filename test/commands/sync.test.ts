@@ -16,7 +16,7 @@ afterEach(() => {
 
 const NO_SETTINGS = Symbol('no oakSkills settings');
 
-function consumer(oakSkills: unknown = { profiles: ['base'] }): TempRepo {
+function consumer(oakSkills: unknown = { shared: { groups: ['base'] } }): TempRepo {
   const repo = createTempRepo('single-package');
   cleanups.push(repo.cleanup);
   if (oakSkills !== NO_SETTINGS) setOakSkills(repo.root, oakSkills);
@@ -46,7 +46,7 @@ describe('oak-skills sync', () => {
   });
 
   it('says when everything is already up to date', async () => {
-    const { root } = consumer({ profiles: [], include: ['oak-alpha'] });
+    const { root } = consumer({ shared: { groups: [], include: ['oak-alpha'] } });
     await sync(root);
     expect(await sync(root)).toEqual({
       code: 0,
@@ -59,7 +59,7 @@ describe('oak-skills sync', () => {
     const { root } = consumer();
     await sync(root);
     writeFileSync(join(root, '.agents/skills/oak-alpha/SKILL.md'), 'edited');
-    setOakSkills(root, { profiles: ['base'], exclude: ['oak-beta'] });
+    setOakSkills(root, { shared: { groups: ['base'], exclude: ['oak-beta'] } });
     const result = await sync(root);
     expect(result.code).toBe(0);
     expect(result.out).toBe(
@@ -205,15 +205,19 @@ describe('oak-skills sync', () => {
   });
 
   it('warns about an exclude that has no effect', async () => {
-    const { root } = consumer({ profiles: ['base'], exclude: ['oak-gamma'] });
+    const { root } = consumer({ shared: { groups: ['base'], exclude: ['oak-gamma'] } });
     expect((await sync(root)).err).toBe(
-      'Warning: exclude lists "oak-gamma", but none of your profiles includes it, so it has no effect.',
+      'Warning: shared.exclude lists "oak-gamma", but none of your groups includes it, so it has no effect.',
     );
   });
 
   it.each([
-    ['an unknown profile', { profiles: ['bse'] }, 'unknown profile "bse"'],
-    ['an unknown bundle', { profiles: ['base'], bundle: 'xyz' }, 'unknown bundle "xyz"'],
+    ['an unknown group', { shared: { groups: ['bse'] } }, 'unknown group "bse"'],
+    [
+      'a repo with no bundle',
+      { shared: { groups: ['base'] }, repo: 'xyz' },
+      'no bundle for repo "xyz"',
+    ],
     ['no oakSkills settings', NO_SETTINGS, 'package.json has no oakSkills settings.'],
   ])('exits 5 on %s, and writes nothing', async (_label, oakSkills, message) => {
     const { root } = consumer(oakSkills);
