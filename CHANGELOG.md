@@ -1,5 +1,13 @@
 # @oaknational/oak-agent-skills
 
+## 0.4.1
+
+### Patch Changes
+
+- eacb4c6: `oak-skills validate` counts each skill's description once against the 8,000-character description budget. Cursor and GitHub Copilot list each synced skill once, so counting them twice made the cap stricter than it needed to be.
+- eacb4c6: The skills index is now `skills/README.md`, with a table of shared skills and their groups, then a table for each repository specific bundle. `pnpm readme:skills` regenerates it, and `oak-skills validate` checks it there instead of in `docs/SKILLS_INDEX.md`.
+- eacb4c6: `oak-skills check` now links to the section for its exit code in `docs/oak-skills-cli/exit-codes.md`, alongside a reference page for each command. The other troubleshooting guides have moved into `docs/troubleshooting/`, one page per problem.
+
 ## 0.4.0
 
 ### Minor Changes
