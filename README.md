@@ -10,13 +10,6 @@ Oak National Academy's shared agent skills, and the `oak-skills` tool that syncs
 > [!IMPORTANT]
 > The package is being piloted in a few Oak repositories, so expect changes before 1.0.0. It's an experimental internal Oak tool, and we don't support its use outside Oak.
 
-An agent skill is a folder of instructions that a coding agent, such as Claude Code, Codex, Cursor or GitHub Copilot, loads when a task needs it: reviewing a pull request, say, or checking an interface for accessibility. This repository is the one place Oak's skills are written and reviewed, and every Oak repository receives the same versions through the npm package `@oaknational/oak-agent-skills`.
-
-- **Shared skills** live in `skills/shared/` and are organised into groups, such as `base` for every repository. **Bundles** in `skills/repos/<code>/` hold the skills only one repository needs.
-- A repository chooses its groups in its `package.json`. `oak-skills sync` copies the skills into `.agents/skills/` and links them into `.claude/skills/` for Claude Code, and `oak-skills check` fails CI if a synced skill is edited or out of date.
-- Each release reaches a repository as a Dependabot pull request, and a workflow syncs the skills into it.
-- An engineer who improves a skill sends the change back here with `oak-skills promote`, which opens a pull request.
-
 ## Quick start
 
 In a repository you want to receive the skills, which needs Node 24.22.1 or a later Node 24 and pnpm 10 or 11:
@@ -39,14 +32,14 @@ In a repository you want to receive the skills, which needs Node 24.22.1 or a la
 
    In a pnpm workspace that lists packages, add `--workspace-root` to `pnpm add`, so the package goes in the root `package.json`.
 
-`init` writes the settings, workflows and starter files the repository needs, runs the first sync and lists what it can't do for you. Add `--group frontend` for a repository with an interface. Review and commit what it wrote. The workflows install the Node version in `package.json`'s `engines.node`, so set it if it's missing. [Bootstrapping a repository](docs/cli.md#bootstrapping-a-repository) covers bundles, pnpm workspaces and the GitHub set-up.
+`init` writes the settings, workflows and starter files the repository needs, runs the first sync and lists what it can't do for you. Add `--group frontend` for a repository with an interface. Review and commit what it wrote. The workflows install the Node version in `package.json`'s `engines.node`, so set it if it's missing. [Bootstrapping a repository](docs/practical-usage/setting-up/installing-in-a-new-repository.md) covers bundles, pnpm workspaces and the GitHub set-up.
 
 ## Documentation
 
-- [Skills index](docs/SKILLS_INDEX.md): every skill in the package, the group or bundle that includes it, and what it does.
-- [Using oak-skills](docs/cli.md): bootstrapping a repository, choosing and syncing skills, checking them in CI, editing and promoting a skill, removing a skill, and releasing.
-- [Contributing a skill](docs/contributing-a-skill.md): where a skill belongs, how to write and name it, groups, vendoring and deprecating skills, changesets, and review.
-- [Troubleshooting oak-skills](docs/troubleshooting.md): what each exit code means and how to fix it, and other problems with syncing, Dependabot updates, promoting and skill links.
+- [Skills index](skills/README.md): every skill in the package, the group or repository specific bundle that includes it, and what it does.
+- [Using oak-skills](docs/oak-skills-cli/README.md): bootstrapping a repository, choosing and syncing skills, checking them in CI, editing and promoting a skill, removing a skill, and releasing.
+- [Contributing a skill](docs/writing-contributing-skills/contributing-a-skill.md): where a skill belongs, how to write and name it, groups, vendoring and deprecating skills, changesets, and review.
+- [Troubleshooting oak-skills](docs/troubleshooting/README.md): what each exit code means and how to fix it, and other problems with syncing, Dependabot updates, promoting and skill links.
 
 ## Contributing
 

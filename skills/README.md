@@ -1,6 +1,6 @@
 # Skills
 
-Every skill the package publishes, and what it does. A repository receives the shared skills in the groups its `oakSkills` settings name, and every skill in its repository specific bundle. [About skills](../docs/about-skills.md) explains how shared skills, groups and repository specific bundles fit together.
+Every skill the package publishes, and what it does. A repository receives the shared skills in the groups its `oakSkills` settings name, and every skill in its repository specific bundle. [About skills](../docs/oak-skills-cli/about-skills.md) explains how shared skills, groups and repository specific bundles fit together.
 
 `pnpm readme:skills` generates the tables below from the skills and `shared/groups.json`, and `pnpm validate` fails if they're out of date, so don't edit them by hand.
 
