@@ -24,7 +24,12 @@
   "languageSettings": [
     {
       "languageId": "markdown",
-      "dictionaries": ["!html", "!npm"]
+      "dictionaries": ["!html", "!npm"],
+      "ignoreRegExpList": [
+        "/(?<![a-z])c[o]l[o]r:#[0-9a-fA-F]{3,8}/g",
+        "/(?<![a-z])acc(?:Title|D[e]scr)(?![a-z])/g",
+        "/^\\s*themeCSS: \".*\"$/gm"
+      ]
     }
   ]
 }
