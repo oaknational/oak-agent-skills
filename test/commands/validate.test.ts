@@ -49,7 +49,7 @@ describe('oak-skills validate', () => {
         'skills/shared/oak-example/SKILL.md:10: uses the !`command` syntax, which Claude Code runs as a shell command before the skill reaches the model',
         "skills/shared/groups.json: doesn't list code-review in any group, so no repository could receive it",
         "skills/shared/oak-example/SKILL.md: has changed since the last commit, but metadata.updated is still 2025-06-01. Set it to today's date.",
-        'docs/SKILLS_INDEX.md: has an out-of-date skills table. Run pnpm readme:skills.',
+        'skills/README.md: has an out-of-date skills table. Run pnpm readme:skills.',
         '',
         'Found 5 problems in 2 skills.',
       ].join('\n'),
@@ -107,7 +107,7 @@ describe('oak-skills validate', () => {
         'validate',
         join(repo.root, 'skills/shared/oak-bad/SKILL.md'),
         'skills/shared/oak-example',
-        'docs/SKILLS_INDEX.md',
+        'skills/README.md',
       ],
       captured.output,
       { cwd: repo.root },
@@ -120,7 +120,7 @@ describe('oak-skills validate', () => {
     expect(captured.err()).toContain(
       "skills/shared/groups.json: doesn't list oak-other in any group",
     );
-    expect(captured.err()).toContain('docs/SKILLS_INDEX.md: has an out-of-date skills table.');
+    expect(captured.err()).toContain('skills/README.md: has an out-of-date skills table.');
   });
 
   it('passes when the given paths hold no problems', async () => {

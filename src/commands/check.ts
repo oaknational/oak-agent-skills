@@ -6,9 +6,9 @@ import type { Command } from './command.ts';
 import { STATUS_NAMES } from './status.ts';
 
 export const TROUBLESHOOTING_URL =
-  'https://github.com/oaknational/oak-agent-skills/blob/main/docs/troubleshooting.md';
+  'https://github.com/oaknational/oak-agent-skills/blob/main/docs/oak-skills-cli/exit-codes.md';
 
-// The headings in docs/troubleshooting.md that explain each exit code. A test keeps them in step.
+// The headings in docs/oak-skills-cli/exit-codes.md that explain each exit code. A test keeps them in step.
 // cspell:ignore didnt
 export const TROUBLESHOOTING_ANCHORS: Record<number, string> = {
   1: 'exit-code-1-a-synced-skill-was-edited',

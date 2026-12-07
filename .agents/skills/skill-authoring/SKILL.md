@@ -4,12 +4,12 @@ description: Writes or changes an agent skill in the oak-agent-skills repository
 license: MIT
 metadata:
   owner: '@oaknational/skills-maintainers'
-  updated: '2026-11-26'
+  updated: '2026-12-06'
 ---
 
 # Skill authoring
 
-Write skills that agents load at the right moment and follow well, in every repository that receives them. The full rules are in [the guide to contributing a skill](../../../docs/contributing-a-skill.md). This skill is the working checklist.
+Write skills that agents load at the right moment and follow well, in every repository that receives them. The full rules are in [the skill rules](../../../docs/writing-contributing-skills/skill-rules.md). This skill is the working checklist.
 
 ## 1. Decide whether it should be a skill
 
@@ -51,7 +51,7 @@ The description decides when agents load the skill, so it matters more than any 
 
 - Say what the skill does, then when to use it, naming the requests and words people actually use.
 - Put the main use first: agents shorten long descriptions.
-- Keep it well under 1,024 characters. Every description counts against the budget agents allow for the whole skill listing, and `validate` caps each bundle plus the shared skills at 8,000 characters, counted twice.
+- Keep it well under 1,024 characters. Every description counts against the budget agents allow for the whole skill listing, and `validate` caps each bundle plus the shared skills at 8,000 characters.
 - Make sure it doesn't overlap with another skill's description, or the two will compete for the same prompts.
 
 ## 5. Write the body
@@ -67,7 +67,7 @@ The description decides when agents load the skill, so it matters more than any 
 
 1. Add a shared skill to at least one group in `skills/shared/groups.json`. Put it in `base` only if it applies to every repository.
 2. For a new repository code, add a line for `/skills/repos/<code>/` to `.github/CODEOWNERS`, naming its team and `@oaknational/skills-maintainers`.
-3. Run `pnpm readme:skills` to regenerate the skills table in `docs/SKILLS_INDEX.md`.
+3. Run `pnpm readme:skills` to regenerate the skills tables in `skills/README.md`.
 4. Add a changeset with `pnpm changeset`. Use patch for wording that doesn't change when a skill fires, minor for a new skill or a change to when it fires, and record breaking changes as minor until version 1.0.0.
 
 ## 7. Check it

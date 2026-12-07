@@ -4,7 +4,7 @@ import type { Problem } from './problem.ts';
 import type { Groups } from './groups.ts';
 import type { CheckedSkill } from './skill-checks.ts';
 
-export const SKILLS_INDEX_PATH = 'docs/SKILLS_INDEX.md';
+export const SKILLS_INDEX_PATH = 'skills/README.md';
 export const TABLE_START = '<!-- skills-table:start -->';
 export const TABLE_END = '<!-- skills-table:end -->';
 export const REGENERATE = 'pnpm readme:skills';
@@ -17,26 +17,48 @@ export function renderSkillsTable(
   skills: readonly CheckedSkill[],
   groups: Groups | undefined,
 ): string {
-  const rows = skills
+  const published = skills
     .filter((skill) => skill.frontmatter !== undefined)
-    .sort((a, b) => {
-      // Shared skills first, then each bundle, each sorted by name.
-      const key = (s: CheckedSkill) => `${s.location.bundle ?? ''}\0${s.location.name}`;
-      return key(a) < key(b) ? -1 : 1;
-    })
-    .map(({ location, frontmatter }) => {
-      const appliesTo =
-        location.bundle === undefined
-          ? Object.entries(groups?.groups ?? {})
-              .filter(([, group]) => group.skills.includes(location.name))
-              .map(([name]) => `\`${name}\``)
-              .join(', ')
-          : `The \`${location.bundle}\` bundle`;
-      const link = posix.relative(posix.dirname(SKILLS_INDEX_PATH), `${location.path}/SKILL.md`);
-      return `| [\`${location.name}\`](${link}) | ${appliesTo} | ${cell(frontmatter?.description ?? '')} |`;
-    });
-  if (rows.length === 0) return 'No skills have been published yet.';
-  return ['| Skill | Group or bundle | What it does |', '| --- | --- | --- |', ...rows].join('\n');
+    .sort((a, b) => (a.location.name < b.location.name ? -1 : 1));
+  const link = (path: string) =>
+    posix.relative(posix.dirname(SKILLS_INDEX_PATH), `${path}/SKILL.md`);
+  const name = (skill: CheckedSkill) =>
+    `[\`${skill.location.name}\`](${link(skill.location.path)})`;
+  const description = (skill: CheckedSkill) => cell(skill.frontmatter?.description ?? '');
+
+  const shared = published.filter((skill) => skill.location.bundle === undefined);
+  const sharedRows = shared.map((skill) => {
+    const inGroups = Object.entries(groups?.groups ?? {})
+      .filter(([, group]) => group.skills.includes(skill.location.name))
+      .map(([group]) => `\`${group}\``)
+      .join(', ');
+    return `| ${name(skill)} | ${description(skill)} | ${inGroups} |`;
+  });
+
+  const codes = [...new Set(published.flatMap((skill) => skill.location.bundle ?? []))].sort();
+  const bundles = codes.flatMap((code) => [
+    '',
+    `### \`${code}\``,
+    '',
+    '| Skill | Description |',
+    '| --- | --- |',
+    ...published
+      .filter((skill) => skill.location.bundle === code)
+      .map((skill) => `| ${name(skill)} | ${description(skill)} |`),
+  ]);
+
+  return [
+    '## Shared skills',
+    '',
+    ...(sharedRows.length === 0
+      ? ['No shared skills have been published yet.']
+      : ['| Skill | Description | Groups |', '| --- | --- | --- |', ...sharedRows]),
+    '',
+    '## Repository specific bundles',
+    ...(bundles.length === 0
+      ? ['', 'No repository has a repository specific bundle yet.']
+      : bundles),
+  ].join('\n');
 }
 
 export function checkReadmeTable(
