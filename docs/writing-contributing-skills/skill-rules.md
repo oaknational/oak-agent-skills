@@ -1,4 +1,4 @@
-# Contributing a skill
+# Skill rules
 
 This guide is for Oak engineers adding or changing an agent skill. It covers where guidance belongs, how to write and name a skill, the checks it must pass, and how it gets released.
 

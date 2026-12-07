@@ -41,5 +41,5 @@ Moving a skill out of a group, such as out of `base`, takes it away from every r
 ## Associated documentation
 
 - [Releasing](releasing-skills.md): how changesets become a release
-- [Contributing a skill](../../writing-contributing-skills/contributing-a-skill.md): adding or changing a skill
+- [Skill rules](../../writing-contributing-skills/skill-rules.md): adding or changing a skill
 - [Staying on an older version](../receiving-skills/staying-on-an-older-version.md): skipping a release in a consuming repository

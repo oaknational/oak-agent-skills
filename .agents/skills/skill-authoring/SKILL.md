@@ -9,7 +9,7 @@ metadata:
 
 # Skill authoring
 
-Write skills that agents load at the right moment and follow well, in every repository that receives them. The full rules are in [the guide to contributing a skill](../../../docs/writing-contributing-skills/contributing-a-skill.md). This skill is the working checklist.
+Write skills that agents load at the right moment and follow well, in every repository that receives them. The full rules are in [the skill rules](../../../docs/writing-contributing-skills/skill-rules.md). This skill is the working checklist.
 
 ## 1. Decide whether it should be a skill
 

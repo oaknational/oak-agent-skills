@@ -73,5 +73,5 @@ The skill can be removed after two minor releases or 60 days, whichever is later
 
 ## Associated documentation
 
-- [Deprecate a skill](../../writing-contributing-skills/contributing-a-skill.md#deprecate-a-skill): the rules for deprecating
+- [Deprecate a skill](../../writing-contributing-skills/skill-rules.md#deprecate-a-skill): the rules for deprecating
 - [Versioning](versioning.md): choosing the version bump

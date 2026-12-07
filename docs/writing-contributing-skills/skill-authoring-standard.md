@@ -2,7 +2,7 @@
 
 This standard describes what a good Oak skill looks like: how to write its description so agents load it at the right moment, and its instructions so agents follow them well. Every skill in this repository, shared or in a bundle, should meet it.
 
-Where a skill goes, how to name it and how it gets released are covered in [Contributing a skill](contributing-a-skill.md).
+Where a skill goes, how to name it and how it gets released are covered in the [skill rules](skill-rules.md).
 
 ## Skills work in every agent
 
@@ -197,6 +197,6 @@ Use this when writing or reviewing a skill:
 
 ## Associated documentation
 
-- [Contributing a skill](contributing-a-skill.md): where a skill goes, naming, frontmatter, groups and release
+- [Skill rules](skill-rules.md): where a skill goes, naming, frontmatter, groups and release
 - [Skills index](../../skills/README.md): every skill in the package, to check for overlap
 - [About skills](../oak-skills-cli/about-skills.md): shared skills, groups and repository specific bundles

@@ -91,4 +91,4 @@ Moving a skill out of a group takes it away from every repository that relied on
 ## Associated documentation
 
 - [About skills](../../oak-skills-cli/about-skills.md): how groups fit with shared skills and repository specific bundles
-- [Add the skill to a group](../../writing-contributing-skills/contributing-a-skill.md#add-the-skill-to-a-group): the rules for groups
+- [Add the skill to a group](../../writing-contributing-skills/skill-rules.md#add-the-skill-to-a-group): the rules for groups

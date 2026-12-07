@@ -50,5 +50,5 @@ Skills you want only for yourself belong in `~/.claude/skills/` or `~/.agents/sk
 ## Associated documentation
 
 - [Skills index](../../skills/README.md): every skill, with its group or repository specific bundle
-- [Contributing a skill](../writing-contributing-skills/contributing-a-skill.md): naming, placement, groups and review
+- [Skill rules](../writing-contributing-skills/skill-rules.md): naming, placement, groups and review
 - [Choosing your skills](oak-skills-sync.md#settings): the `oakSkills` settings in full

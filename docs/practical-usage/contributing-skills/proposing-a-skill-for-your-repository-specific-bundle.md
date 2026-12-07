@@ -70,7 +70,7 @@ _Rectangles are things you do, rounded boxes happen for you, diamonds are decisi
 
 ## Steps
 
-1. **In your repository:** draft the skill in `.agents/skills/owa-routing/SKILL.md`. Its name must start with your repository's code and a hyphen. Follow [Contributing a skill](../../writing-contributing-skills/contributing-a-skill.md) when you write it.
+1. **In your repository:** draft the skill in `.agents/skills/owa-routing/SKILL.md`. Its name must start with your repository's code and a hyphen. Follow the [skill rules](../../writing-contributing-skills/skill-rules.md) when you write it.
 2. Check that `oakSkills.repo` in the root `package.json` is `"owa"`.
 3. Preview the proposal, then send it:
 

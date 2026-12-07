@@ -1,6 +1,6 @@
 # `oak-skills validate`
 
-Checks every skill against the rules in [Contributing a skill](../writing-contributing-skills/contributing-a-skill.md). It only runs in the central repository, where `pnpm validate` runs it.
+Checks every skill against the [skill rules](../writing-contributing-skills/skill-rules.md). It only runs in the central repository, where `pnpm validate` runs it.
 
 ## Usage
 
@@ -34,5 +34,5 @@ Outside the central repository, it suggests [`oak-skills check`](oak-skills-chec
 
 ## Associated documentation
 
-- [Contributing a skill](../writing-contributing-skills/contributing-a-skill.md): the rules `validate` checks
+- [Skill rules](../writing-contributing-skills/skill-rules.md): the rules `validate` checks
 - [Skill authoring standard](../writing-contributing-skills/skill-authoring-standard.md): what a good skill looks like inside

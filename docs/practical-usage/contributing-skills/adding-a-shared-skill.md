@@ -55,7 +55,7 @@ _Rectangles are things you do, rounded boxes happen for you, the diamond is a de
 ## Steps
 
 1. Create a branch.
-2. Write the skill in `skills/shared/oak-dependency-review/SKILL.md`. A shared skill's name must start with `oak-`. [Contributing a skill](../../writing-contributing-skills/contributing-a-skill.md) covers naming, frontmatter and the description. Your agent can help with this: the repository's own `skill-authoring` skill holds the rules.
+2. Write the skill in `skills/shared/oak-dependency-review/SKILL.md`. A shared skill's name must start with `oak-`. The [skill rules](../../writing-contributing-skills/skill-rules.md) cover naming, frontmatter and the description. Your agent can help with this: the repository's own `skill-authoring` skill holds the rules.
 3. Add the skill to at least one group in `skills/shared/groups.json`. Only put it in `base` if it suits every repository:
 
    ```json
@@ -88,5 +88,5 @@ Once it's released, every repository that receives the skill's group gets it in 
 
 ## Associated documentation
 
-- [Contributing a skill](../../writing-contributing-skills/contributing-a-skill.md): the full rules for writing a skill
+- [Skill rules](../../writing-contributing-skills/skill-rules.md): the full rules for writing a skill
 - [Adding a group of shared skills](adding-a-group-of-shared-skills.md): when the skill needs a group of its own

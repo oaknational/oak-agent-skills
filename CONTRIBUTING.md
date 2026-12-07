@@ -26,7 +26,7 @@ Everyone taking part in this project is expected to follow the [code of conduct]
 
 ### Making a change
 
-To add or change a skill, follow the guide to [contributing a skill](docs/writing-contributing-skills/contributing-a-skill.md). It covers where guidance belongs, naming, frontmatter, groups and versioning.
+To add or change a skill, follow the [skill rules](docs/writing-contributing-skills/skill-rules.md). They cover where guidance belongs, naming, frontmatter, groups and versioning.
 
 To use the `oak-skills` tool in a consuming repository, see the [guide to using oak-skills](docs/oak-skills-cli/README.md).
 
