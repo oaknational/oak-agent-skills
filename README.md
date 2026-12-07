@@ -1,4 +1,4 @@
-# Oak agent skills
+# oak-agent-skills
 
 [![Checks on main: whether CI is passing](https://img.shields.io/github/actions/workflow/status/oaknational/oak-agent-skills/ci.yml?branch=main&label=checks&color=0550ae)](https://github.com/oaknational/oak-agent-skills/actions/workflows/ci.yml)
 ![Status: experimental, internal to Oak](https://img.shields.io/badge/status-experimental-9a6700)
@@ -36,10 +36,15 @@ In a repository you want to receive the skills, which needs Node 24.22.1 or a la
 
 ## Documentation
 
-- [Skills index](skills/README.md): every skill in the package, the group or repository specific bundle that includes it, and what it does.
-- [Using oak-skills](docs/oak-skills-cli/README.md): bootstrapping a repository, choosing and syncing skills, checking them in CI, editing and promoting a skill, removing a skill, and releasing.
-- [Contributing a skill](docs/writing-contributing-skills/contributing-a-skill.md): where a skill belongs, how to write and name it, groups, vendoring and deprecating skills, changesets, and review.
-- [Troubleshooting oak-skills](docs/troubleshooting/README.md): what each exit code means and how to fix it, and other problems with syncing, Dependabot updates, promoting and skill links.
+The [documentation index](docs/README.md) lists every page. The main parts are:
+
+- About skills
+  - [Shared and repository specific skills](docs/oak-skills-cli/about-skills.md): what a repository receives, and where each kind of skill lives.
+  - [Skill authoring standard](docs/writing-contributing-skills/skill-authoring-standard.md) and [skill rules](docs/writing-contributing-skills/skill-rules.md): what a good skill looks like, and the rules every skill must follow.
+  - [Skills index](skills/README.md): every skill in the package, the group or repository specific bundle that includes it, and what it does.
+- [The `oak-skills` command-line tool](docs/oak-skills-cli/README.md): every command, the options it takes, and its exit codes.
+- [Practical usage](docs/practical-usage/README.md): step-by-step guides for setting up a repository, receiving skills, contributing a skill, and releasing and retiring skills.
+- [Troubleshooting oak-skills](docs/troubleshooting/README.md): the problems a consuming repository is most likely to meet, and how to fix them.
 
 ## Contributing
 

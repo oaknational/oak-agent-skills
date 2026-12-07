@@ -1,18 +1,11 @@
 # `oak-agent-skills` documentation
 
-## About skills
-
-> What a repository receives, and where each kind of skill lives
-
-- [Shared skills](oak-skills-cli/about-skills.md#shared-skills): skills written to work in any repository, chosen by group
-- [Repository specific skills](oak-skills-cli/about-skills.md#repository-specific-skills): skills written for one repository, in its repository specific bundle
-- [Skills index](../skills/README.md): every skill in the package, the group or repository specific bundle that includes it, and what it does
-
 ## The `oak-skills` command-line tool
 
 > Every command, the options it takes, and its exit codes
 
 - [Overview](oak-skills-cli/README.md): how to run `oak-skills`, and what each command does
+  - Understanding the difference between [shared and repository specific skills](oak-skills-cli/about-skills.md)
 - [`oak-skills init`](oak-skills-cli/oak-skills-init.md)
 - [`oak-skills sync`](oak-skills-cli/oak-skills-sync.md)
 - [`oak-skills status`](oak-skills-cli/oak-skills-status.md)
@@ -47,7 +40,7 @@
 > What a good skill looks like, and how to add or change one
 
 - [Skill authoring standard](writing-contributing-skills/skill-authoring-standard.md): what a good skill looks like inside, its required fields, and how to write its description and instructions
-- [Contributing a skill](writing-contributing-skills/contributing-a-skill.md): where a skill belongs, how to name it, groups, vendoring and deprecating skills, changesets, and review
+- [Skill rules](writing-contributing-skills/skill-rules.md): where a skill belongs, how to name it, groups, vendoring and deprecating skills, changesets, and review
 
 ## Troubleshooting
 
@@ -63,6 +56,6 @@
 
 ## Elsewhere in the repository
 
-- [How to contribute](../CONTRIBUTING.md), including setting up the repository
+- [How to contribute](../CONTRIBUTING.md)
 - [Security policy](../SECURITY.md), for reporting a vulnerability
 - [Code of conduct](../CODE_OF_CONDUCT.md)
