@@ -15,6 +15,7 @@ Step-by-step guides for the common tasks with the library, grouped by what you'r
 ## Contributing skills
 
 - [Editing a synced skill and promoting it to the package](contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
+- [Editing a skill in the central repository](contributing-skills/editing-a-skill-in-the-central-repository.md)
 - [Proposing a skill for your repository specific bundle](contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
 - [Adding a shared skill](contributing-skills/adding-a-shared-skill.md)
 - [Adding a group of shared skills](contributing-skills/adding-a-group-of-shared-skills.md)

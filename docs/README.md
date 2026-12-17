@@ -26,6 +26,7 @@
   - [Staying on an older version](practical-usage/receiving-skills/staying-on-an-older-version.md)
 - Contributing skills
   - [Editing a synced skill and promoting it to the package](practical-usage/contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
+  - [Editing a skill in the central repository](practical-usage/contributing-skills/editing-a-skill-in-the-central-repository.md)
   - [Proposing a skill for your repository specific bundle](practical-usage/contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
   - [Adding a shared skill](practical-usage/contributing-skills/adding-a-shared-skill.md)
   - [Adding a group of shared skills](practical-usage/contributing-skills/adding-a-group-of-shared-skills.md)
