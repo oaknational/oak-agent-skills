@@ -90,4 +90,5 @@ _Rectangles are things you do, rounded boxes happen for you, the diamond is a de
 ## Associated documentation
 
 - [Editing a skill](../../oak-skills-cli/oak-skills-promote.md): everything `promote` does, its options and the version bumps
+- [Editing a skill in the central repository](editing-a-skill-in-the-central-repository.md): the same change without `promote`, such as when your repository doesn't have the package yet
 - [oak-skills promote stopped](../../troubleshooting/oak-skills-promote-stopped.md): what each message means
