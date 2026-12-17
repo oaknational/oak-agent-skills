@@ -50,7 +50,6 @@ When a file already exists, `init` leaves it alone and prints what to add to it,
 - The organisation Dependabot secrets `OAK_SKILLS_APP_CLIENT_ID` and `OAK_SKILLS_APP_KEY` are available to the repository.
 - `package.json` has a `packageManager` field naming pnpm, which the workflows use to install the right version.
 - `package.json` has an `engines.node` field, which the workflows read to set up Node.
-- `oak-skills check` is a required status check. Making it one needs a repository admin, or a custom role that can edit repository rules.
 
 ## Exit codes
 

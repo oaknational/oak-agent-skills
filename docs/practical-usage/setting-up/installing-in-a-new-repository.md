@@ -16,7 +16,7 @@ config:
 ---
 flowchart TD
   accTitle: Installing in a new repository
-  accDescr: In your repository, you exempt the package from pnpm's release age, install it, preview oak-skills init with a dry run and then run it. Init writes the settings, workflows and skills. You work through its to-do list and checklist, including setting up the GitHub App and required check, then review and commit what it wrote. The repository is then ready to receive skills updates.
+  accDescr: In your repository, you exempt the package from pnpm's release age, install it, preview oak-skills init with a dry run and then run it. Init writes the settings, workflows and skills. You work through its to-do list and checklist, including setting up the GitHub App, then review and commit what it wrote. The repository is then ready to receive skills updates.
 
   subgraph yours [Your repository]
     direction TB
@@ -36,7 +36,7 @@ flowchart TD
   C -->|looks right| D
   D -->|writes| E
   E -->|prints what's left| F
-  F -->|set up the App and required check| GH
+  F -->|set up the App| GH
   F -->|done| G
   G -->|merged| H
 
@@ -97,7 +97,7 @@ _Rectangles are things you do, rounded boxes happen for you, and the hexagon is 
 
 4. Work through the two lists `init` prints at the end:
    - **To do:** changes to files you already have, such as `.github/dependabot.yml`. `init` never edits an existing file, so it tells you what to add.
-   - **Checklist:** set-up on GitHub, such as installing the Oak Agent Skills GitHub App and making `oak-skills check` a required check.
+   - **Checklist:** set-up on GitHub, such as installing the Oak Agent Skills GitHub App.
 
 5. Review and commit everything `init` wrote, including `.agents/skills/` and `.claude/skills/`. Then fill in `AGENTS.md` with your team.
 

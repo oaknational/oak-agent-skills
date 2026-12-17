@@ -1,5 +1,5 @@
 # Written by oak-skills init. Fails a pull request if a synced agent skill was edited, is out of
-# date, or sits beside something oak-skills didn't write. Make it a required check.
+# date, or sits beside something oak-skills didn't write.
 name: oak-skills check
 
 on:
