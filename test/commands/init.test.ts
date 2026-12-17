@@ -79,6 +79,11 @@ describe('oak-skills init in an empty repository', () => {
     expect(result.out).not.toContain('To do');
   });
 
+  it("doesn't ask for oak-skills check to be a required check", async () => {
+    const { root } = repoFrom();
+    expect((await init(root)).out).not.toMatch(/required (status )?check/);
+  });
+
   it('adds each --group to base', async () => {
     const { root } = repoFrom();
     const result = await init(root, '--group', 'frontend', '--group', 'base');

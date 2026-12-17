@@ -251,7 +251,6 @@ export function planInit(
         typeof (engines as Record<string, unknown>).node === 'string',
       text: 'package.json has an engines.node field, which the workflows read to set up Node.',
     },
-    { done: false, text: '"oak-skills check" is a required status check for pull requests.' },
   ];
 
   return {
