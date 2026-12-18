@@ -2,4 +2,4 @@
 '@oaknational/oak-agent-skills': patch
 ---
 
-Small wording tweaks to accessibility-checklist.md
+oak-accessibility-review's checklist accepts empty alt text for decorative images, and asks for error messages to be linked to their input.
