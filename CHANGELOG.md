@@ -1,5 +1,12 @@
 # @oaknational/oak-agent-skills
 
+## 0.4.2
+
+### Patch Changes
+
+- 81c8a36: oak-accessibility-review's checklist accepts empty alt text for decorative images, and asks for error messages to be linked to their input.
+- 2cfadb4: `oak-skills` messages and the `AGENTS.md` starter now name oak-agent-skills instead of "the central repository".
+
 ## 0.4.1
 
 ### Patch Changes
