@@ -16,7 +16,7 @@ config:
 ---
 flowchart TD
   accTitle: Staying on an older version
-  accDescr: In your repository, you install the older version, pinned, sync the skills to match and commit. You comment on the update pull request to tell Dependabot to ignore that release, and Dependabot closes it. You raise a skill-feedback issue in the central repository. Once the problem is fixed and released, you tell Dependabot to stop ignoring the package, and skills updates arrive again.
+  accDescr: In your repository, you install the older version, pinned, sync the skills to match and commit. You comment on the update pull request to tell Dependabot to ignore that release, and Dependabot closes it. You raise a skill-feedback issue in oak-agent-skills. Once the problem is fixed and released, you tell Dependabot to stop ignoring the package, and skills updates arrive again.
 
   subgraph yours [Your repository]
     direction TB
@@ -27,7 +27,7 @@ flowchart TD
     G["Comment on a Dependabot pull request<br/><code>@dependabot unignore @oaknational/oak-agent-skills</code>"]
     H(["Skills updates arrive again"])
   end
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     E["Raise a <code>skill-feedback</code> issue"]
     F(["Problem fixed and released"])
@@ -78,7 +78,7 @@ _Rectangles are things you do, and rounded boxes happen for you._
 
    Dependabot closes the pull request and doesn't offer 0.4.0 again. Going from 0.3.0 to 0.4.0 is a minor version, so this example says `minor`. Use `patch` or `major` instead to match the release you're skipping.
 
-5. Raise a `skill-feedback` issue in the central repository, saying what went wrong.
+5. Raise a `skill-feedback` issue in oak-agent-skills, saying what went wrong.
 
 ## Going back to the latest version
 

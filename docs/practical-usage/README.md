@@ -14,11 +14,12 @@ Step-by-step guides for the common tasks with the library, grouped by what you'r
 
 ## Contributing skills
 
-- [Editing a synced skill and promoting it to the package](contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
-- [Editing a skill in the central repository](contributing-skills/editing-a-skill-in-the-central-repository.md)
-- [Proposing a skill for your repository specific bundle](contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
-- [Adding a shared skill](contributing-skills/adding-a-shared-skill.md)
-- [Adding a group of shared skills](contributing-skills/adding-a-group-of-shared-skills.md)
+- [Setting up oak-agent-skills](contributing-skills/setting-up-oak-agent-skills.md)
+- [Improving a skill in oak-agent-skills](contributing-skills/editing-a-skill-in-the-central-repository.md)
+- [Improving a skill in your repository and contributing it back to oak-agent-skills](contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
+- [Adding a skill that belongs to your repository](contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
+- [Adding a skill shared across Oak repositories](contributing-skills/adding-a-shared-skill.md)
+- [Adding a skill group](contributing-skills/adding-a-group-of-shared-skills.md)
 
 ## Releasing and retiring skills
 

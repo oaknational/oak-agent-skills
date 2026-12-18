@@ -1,4 +1,4 @@
-# Adding a group of shared skills
+# Adding a skill group
 
 A group is a named list of shared skills that repositories subscribe to, such as `base` for every repository and `frontend` for repositories with an interface. Add a group when some shared skills suit one kind of repository but not the others.
 
@@ -17,10 +17,10 @@ config:
   themeCSS: "code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; white-space: nowrap; display: inline-block; background: #ffffff; color: #0b2433; border: 1px solid #1b4965; border-radius: 999px; padding: 1px 8px; margin: 2px 0; } .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; text-decoration: underline; }"
 ---
 flowchart TD
-  accTitle: Adding a group of shared skills
-  accDescr: In the central repository, you add the group, with its first skill, to skills/shared/groups.json, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository that wants the group merges its skills update, adds the group to oakSkills.shared.groups, then syncs and commits.
+  accTitle: Adding a skill group
+  accDescr: In oak-agent-skills, you add the group, with its first skill, to skills/shared/groups.json, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository that wants the group merges its skills update, adds the group to oakSkills.shared.groups, then syncs and commits.
 
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     A["Add the group, with its first skill, to <code>groups.json</code>"]
     B["Regenerate the skills index and add a changeset<br/><code>pnpm readme:skills</code> <code>pnpm changeset</code>"]
@@ -62,7 +62,7 @@ _Rectangles are things you do, rounded boxes happen for you, the diamond is a de
 
 ## Steps
 
-1. **In the central repository:** add the group to `skills/shared/groups.json`. Its name uses lowercase letters, digits and hyphens:
+1. **In oak-agent-skills:** add the group to `skills/shared/groups.json`. Its name uses lowercase letters, digits and hyphens:
 
    ```json
    "backend": {

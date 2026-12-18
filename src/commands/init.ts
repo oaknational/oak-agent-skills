@@ -66,7 +66,7 @@ export const init: Command = {
       ...sync.links.unmanaged.map(linkPath),
     ]) {
       output.err(
-        `Note: ${name} wasn't written by oak-skills. Move a skill like this into the central repository with "oak-skills promote --new", or remove it, or "oak-skills check" will fail.`,
+        `Note: ${name} wasn't written by oak-skills. Move a skill like this into oak-agent-skills with "oak-skills promote --new", or remove it, or "oak-skills check" will fail.`,
       );
     }
 

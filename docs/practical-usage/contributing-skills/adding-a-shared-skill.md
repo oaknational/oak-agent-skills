@@ -1,8 +1,8 @@
-# Adding a shared skill
+# Adding a skill shared across Oak repositories
 
-A shared skill works in any Oak repository, such as `oak-tdd` or `oak-pr-create`. You add one with a pull request in the central repository. `oak-skills promote --new` only proposes skills for a repository specific bundle.
+A shared skill works in any Oak repository, such as `oak-tdd` or `oak-pr-create`. You add one with a pull request in oak-agent-skills. `oak-skills promote --new` only proposes skills for a repository specific bundle.
 
-For example, you're adding `oak-dependency-review`, a skill for reviewing new dependencies, which suits every repository. Every step runs in the central repository.
+For example, you're adding `oak-dependency-review`, a skill for reviewing new dependencies, which suits every repository. Every step runs in oak-agent-skills.
 
 ```mermaid
 ---
@@ -15,10 +15,10 @@ config:
   themeCSS: "code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; white-space: nowrap; display: inline-block; background: #ffffff; color: #0b2433; border: 1px solid #1b4965; border-radius: 999px; padding: 1px 8px; margin: 2px 0; } .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; text-decoration: underline; }"
 ---
 flowchart TD
-  accTitle: Adding a shared skill
-  accDescr: In the central repository, you write the skill in skills/shared, add it to a group in groups.json, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository in the skill's group receives it in its next skills update.
+  accTitle: Adding a skill shared across Oak repositories
+  accDescr: In oak-agent-skills, you write the skill in skills/shared, add it to a group in groups.json, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository in the skill's group receives it in its next skills update.
 
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     A["Write the skill in <code>skills/shared/</code>"]
     B["Add it to a group in <code>groups.json</code>"]
@@ -89,4 +89,4 @@ Once it's released, every repository that receives the skill's group gets it in 
 ## Associated documentation
 
 - [Skill rules](../../writing-contributing-skills/skill-rules.md): the full rules for writing a skill
-- [Adding a group of shared skills](adding-a-group-of-shared-skills.md): when the skill needs a group of its own
+- [Adding a skill group](adding-a-group-of-shared-skills.md): when the skill needs a group of its own

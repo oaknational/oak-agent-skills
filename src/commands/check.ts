@@ -62,13 +62,13 @@ export const check: Command = {
     problem(
       'Not written by oak-skills',
       report.unmanaged,
-      'move a skill into the central repository with "oak-skills promote --new <name>", or remove it. For a local file such as .DS_Store, add it to .gitignore instead, because oak-skills skips whatever git ignores. If git already tracks the file, also run git rm --cached <path>.',
+      'move a skill into oak-agent-skills with "oak-skills promote --new <name>", or remove it. For a local file such as .DS_Store, add it to .gitignore instead, because oak-skills skips whatever git ignores. If git already tracks the file, also run git rm --cached <path>.',
     );
     const skills = editedSkills(report.edited);
     problem(
       'Edited since the last sync',
       report.edited,
-      `if the change improves the skill, send it to the central repository with "oak-skills promote ${skills.length === 1 ? (skills[0] ?? '<skill>') : '<skill>'}". Otherwise revert it, or run "oak-skills sync" to restore the synced copy.`,
+      `if the change improves the skill, send it to oak-agent-skills with "oak-skills promote ${skills.length === 1 ? (skills[0] ?? '<skill>') : '<skill>'}". Otherwise revert it, or run "oak-skills sync" to restore the synced copy.`,
     );
     problem('Out of date', report.outOfDate, 'run "oak-skills sync" and commit the result.');
     problem(

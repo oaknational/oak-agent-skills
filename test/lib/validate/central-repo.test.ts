@@ -35,7 +35,7 @@ describe('findCentralRoot', () => {
     'refuses another repository (%s)',
     (fixture) => {
       expect(() => findCentralRoot(repo(fixture).root)).toThrow(
-        'oak-skills validate only runs in the central oak-agent-skills repository.',
+        'oak-skills validate only runs in the oak-agent-skills repository.',
       );
     },
   );
@@ -43,11 +43,15 @@ describe('findCentralRoot', () => {
   it('refuses a repository with no package.json', () => {
     const other = repo('single-package');
     removeTree(join(other.root, 'package.json'));
-    expect(() => findCentralRoot(other.root)).toThrow('only runs in the central');
+    expect(() => findCentralRoot(other.root)).toThrow(
+      'only runs in the oak-agent-skills repository',
+    );
   });
 
   it('refuses a folder outside git', () => {
-    expect(() => findCentralRoot(tempDir())).toThrow('only runs in the central');
+    expect(() => findCentralRoot(tempDir())).toThrow(
+      'only runs in the oak-agent-skills repository',
+    );
   });
 });
 

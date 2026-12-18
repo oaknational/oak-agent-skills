@@ -1,6 +1,6 @@
 # `oak-skills promote`
 
-Sends a local edit to a synced skill, or a new skill for the repository specific bundle, to the central repository as a pull request, attributed to the repository it came from.
+Sends a local edit to a synced skill, or a new skill for the repository specific bundle, to oak-agent-skills as a pull request, attributed to the repository it came from.
 
 ## Usage
 
@@ -23,7 +23,7 @@ pnpm exec oak-skills promote <name> [--new [--repo <code>]] [--bump <patch|minor
 ## Requirements
 
 - `git`, and the GitHub CLI `gh` signed in with `gh auth login`.
-- Write access to the central repository, which every Oak engineer has.
+- Write access to oak-agent-skills, which every Oak engineer has.
 - Skills that are otherwise clean and up to date: [`oak-skills status`](oak-skills-status.md) reporting only local edits. If the installed version has changed since the last sync, promote from the version the skills came from first.
 
 `promote` checks all of these before it changes anything.
@@ -32,7 +32,7 @@ pnpm exec oak-skills promote <name> [--new [--repo <code>]] [--bump <patch|minor
 
 For an edit to a synced skill:
 
-1. Clones the central repository with your own `gh` login, and creates a branch from `main`.
+1. Clones oak-agent-skills with your own `gh` login, and creates a branch from `main`.
 2. Applies your change against the release your copy came from, with a three-way merge, so it still applies if the skill has changed since. Files git ignores stay out of it.
 3. Sets the skill's `metadata.updated` to today, and adds a changeset with the bump.
 4. Opens a pull request with a Conventional Commit title and the template filled in, including an `Originating-Repo:` line naming your repository. If the merge conflicted, the pull request is a draft with the conflict marked. If GitHub won't open it, `promote` deletes the branch it pushed and changes nothing locally.
@@ -40,7 +40,7 @@ For an edit to a synced skill:
 
 With `--new`, it proposes the whole draft folder, from `.agents/skills/<name>/` or `.claude/skills/<name>/`, for `skills/repos/<code>/`, apart from files git ignores. The name must start with the repository's code and a hyphen. If there's a draft in both folders, they must be the same apart from files git ignores. Instead of restoring a synced copy, it removes the local draft, naming any ignored files that go with it.
 
-With `--new --repo <code>`, the pull request also adds a line for `skills/repos/<code>/` to the central repository's `CODEOWNERS`, naming the skills maintainers, and adds the code to its spelling list.
+With `--new --repo <code>`, the pull request also adds a line for `skills/repos/<code>/` to `CODEOWNERS` in oak-agent-skills, naming the skills maintainers, and adds the code to its spelling list.
 
 ## Exit codes
 
@@ -54,7 +54,7 @@ With `--new --repo <code>`, the pull request also adds a line for `skills/repos/
 
 ## Associated documentation
 
-- [Editing a synced skill and promoting it to the package](../practical-usage/contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
-- [Proposing a skill for your repository specific bundle](../practical-usage/contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
+- [Improving a skill in your repository and contributing it back to oak-agent-skills](../practical-usage/contributing-skills/editing-a-synced-skill-and-promoting-it-to-the-package.md)
+- [Adding a skill that belongs to your repository](../practical-usage/contributing-skills/proposing-a-skill-for-your-repository-specific-bundle.md)
 - [oak-skills promote stopped](../troubleshooting/oak-skills-promote-stopped.md): what each message means
 - [Versioning](../practical-usage/releasing-retiring-skills/versioning.md): choosing the bump

@@ -2,7 +2,7 @@
 
 ## What this repository is
 
-The central home of Oak National Academy's agent skills. It publishes the npm package `@oaknational/oak-agent-skills`, which holds the skills and the `oak-skills` command-line tool that syncs them into consuming repositories.
+The home of Oak National Academy's agent skills. It publishes the npm package `@oaknational/oak-agent-skills`, which holds the skills and the `oak-skills` command-line tool that syncs them into consuming repositories.
 
 ## Commands
 
@@ -22,7 +22,7 @@ The central home of Oak National Academy's agent skills. It publishes the npm pa
 - Skills index: `pnpm readme:skills` regenerates the skills tables in `skills/README.md` from the skills and `skills/shared/groups.json`. `validate` fails if it's out of date.
 - Git hooks (installed by `pnpm install`): pre-commit runs Prettier, ESLint, markdownlint, cspell and `validate` on staged files, then gitleaks; commit-msg runs commitlint.
 - Pending release notes: `pnpm changeset` adds one; `pnpm changeset:status` checks them. Changes to `skills/`, `templates/` or `src/` need a changeset.
-- Run the built tool: `pnpm exec oak-skills --help`
+- Run the built tool: `pnpm build`, then `pnpm exec oak-skills --help`. On a fresh clone, run `pnpm rebuild` once after the first build: the first install can't link the `oak-skills` command before `dist/` exists.
 
 ## Layout
 

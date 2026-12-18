@@ -22,7 +22,7 @@ export async function loadDevDependencies(
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND') {
       throw new OakSkillsError(
-        'oak-skills validate only runs in the central oak-agent-skills repository.',
+        'oak-skills validate only runs in the oak-agent-skills repository.',
         {
           hint: 'It needs that repository\'s dev dependencies. Consuming repositories run "oak-skills check" instead.',
         },

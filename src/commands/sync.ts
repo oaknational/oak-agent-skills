@@ -39,7 +39,7 @@ function report(plan: SyncPlan, dryRun: boolean, output: Output): void {
   for (const name of plan.conflicts) {
     output.err(
       `Error: .agents/skills/${name} holds files oak-skills didn't write, so the ${name} skill wasn't synced. ` +
-        'Move them into the central repository with "oak-skills promote --new", or remove them, then sync again.',
+        'Move them into oak-agent-skills with "oak-skills promote --new", or remove them, then sync again.',
     );
   }
   for (const name of plan.links.conflicts) {

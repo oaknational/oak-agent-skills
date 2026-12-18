@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { ErrorObject } from 'ajv/dist/2020.js';
 import type { DevDependencies } from './dev-dependencies.ts';
 
-// The schemas live in the central repository's schema/ folder, three levels up from here
+// The schemas live in the oak-agent-skills repository's schema/ folder, three levels up from here
 // in both src/lib/validate and dist/lib/validate.
 const schemaDir = new URL('../../../schema/', import.meta.url);
 

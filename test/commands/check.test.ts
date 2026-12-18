@@ -56,7 +56,7 @@ describe('oak-skills check', () => {
       err: [
         'Edited since the last sync:',
         '  .agents/skills/oak-alpha/SKILL.md',
-        '  Fix: if the change improves the skill, send it to the central repository with "oak-skills promote oak-alpha". Otherwise revert it, or run "oak-skills sync" to restore the synced copy.',
+        '  Fix: if the change improves the skill, send it to oak-agent-skills with "oak-skills promote oak-alpha". Otherwise revert it, or run "oak-skills sync" to restore the synced copy.',
         '',
         'oak-skills check failed: edited (exit code 1).',
         `See ${docs}#exit-code-1-a-synced-skill-was-edited`,

@@ -8,7 +8,7 @@ export const LINKS_DIR = '.claude/skills';
 export const MANIFEST_PATH = `${SKILLS_DIR}/.oak-manifest.json`;
 
 export interface ManifestSkill {
-  // The skill's folder in the package and the central repository.
+  // The skill's folder in the package and oak-agent-skills.
   source: string;
   // Paths relative to the skill's folder, with their SHA-256 checksums.
   files: Record<string, string>;
@@ -23,7 +23,7 @@ export interface Manifest {
 }
 
 // The patterns in schema/manifest.schema.json. Sync and promote delete folders by these values,
-// so none may lead outside .agents/skills/ or a skill folder in the central repository.
+// so none may lead outside .agents/skills/ or a skill folder in oak-agent-skills.
 export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SKILL_SOURCE = /^skills\/(?:shared|repos\/[a-z0-9]{2,4})\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILE_PATH = /^(?!\.\.?(?:\/|$))[^/\\\0]+(?:\/(?!\.\.?(?:\/|$))[^/\\\0]+)*$/;

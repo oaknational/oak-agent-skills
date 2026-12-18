@@ -6,22 +6,22 @@ When several problems apply at once, the highest exit code wins, so fix that one
 
 ## Summary
 
-| Code | Meaning                                                                                                                                                                             | What to do                                                                             |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 0    | Clean                                                                                                                                                                               | Nothing                                                                                |
-| 1    | A synced skill was edited locally                                                                                                                                                   | Run `oak-skills promote`, or revert the edit                                           |
-| 2    | Out of date: the skills were synced from a different version from the one installed, `oakSkills` has changed since the last sync, or `.agents/skills/.oak-manifest.json` is missing | Run `oak-skills sync`                                                                  |
-| 3    | Both: edited locally, and out of date                                                                                                                                               | Promote or revert, then sync                                                           |
-| 4    | Something in `.agents/skills/` or `.claude/skills/` that `oak-skills` didn't write                                                                                                  | Move a skill into the central repository with `oak-skills promote --new`, or remove it |
-| 5    | A configuration problem, such as an unknown group, skill or bundle in `oakSkills`                                                                                                   | Fix `package.json`                                                                     |
-| 6    | `check` only: the `AGENTS.md` files on one path together pass 32 KiB                                                                                                                | Shorten them, and move how-to guidance into skills                                     |
+| Code | Meaning                                                                                                                                                                             | What to do                                                                       |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 0    | Clean                                                                                                                                                                               | Nothing                                                                          |
+| 1    | A synced skill was edited locally                                                                                                                                                   | Run `oak-skills promote`, or revert the edit                                     |
+| 2    | Out of date: the skills were synced from a different version from the one installed, `oakSkills` has changed since the last sync, or `.agents/skills/.oak-manifest.json` is missing | Run `oak-skills sync`                                                            |
+| 3    | Both: edited locally, and out of date                                                                                                                                               | Promote or revert, then sync                                                     |
+| 4    | Something in `.agents/skills/` or `.claude/skills/` that `oak-skills` didn't write                                                                                                  | Move a skill into oak-agent-skills with `oak-skills promote --new`, or remove it |
+| 5    | A configuration problem, such as an unknown group, skill or bundle in `oakSkills`                                                                                                   | Fix `package.json`                                                               |
+| 6    | `check` only: the `AGENTS.md` files on one path together pass 32 KiB                                                                                                                | Shorten them, and move how-to guidance into skills                               |
 
 Every command also uses these:
 
-| Code | Meaning                                                                                        |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| 64   | The command line itself was wrong, such as an unknown option                                   |
-| 70   | A bug in `oak-skills`. Please report it in a `skill-feedback` issue in the central repository. |
+| Code | Meaning                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------- |
+| 64   | The command line itself was wrong, such as an unknown option                             |
+| 70   | A bug in `oak-skills`. Please report it in a `skill-feedback` issue in oak-agent-skills. |
 
 ## Exit code 1: a synced skill was edited
 
@@ -29,7 +29,7 @@ A synced skill no longer matches the installed package: a file in `.agents/skill
 
 An edit often means the published skill is wrong or incomplete, so don't just throw it away:
 
-- **If the edit improves the skill**, send it to the central repository with `pnpm exec oak-skills promote <skill>`. It opens a pull request there and restores the synced copy here, so your pull request passes. The improvement arrives with the next release.
+- **If the edit improves the skill**, send it to oak-agent-skills with `pnpm exec oak-skills promote <skill>`. It opens a pull request there and restores the synced copy here, so your pull request passes. The improvement arrives with the next release.
 - **If the edit was accidental**, or only the manifest changed, revert it with git, or run `pnpm exec oak-skills sync` to restore the synced copy.
 
 ## Exit code 2: the skills are out of date
@@ -50,7 +50,7 @@ Promote before you sync: `oak-skills promote` compares your edit with the versio
 
 ## Exit code 4: something oak-skills didn't write
 
-There's a folder or file in `.agents/skills/` or `.claude/skills/` that `oak-skills sync` didn't write, such as a skill drafted in this repository, or a skill left over from before the repository used `oak-skills`. Every skill lives in the central repository, so that it gets the same checks and reaches every repository that needs it.
+There's a folder or file in `.agents/skills/` or `.claude/skills/` that `oak-skills sync` didn't write, such as a skill drafted in this repository, or a skill left over from before the repository used `oak-skills`. Every skill lives in oak-agent-skills, so that it gets the same checks and reaches every repository that needs it.
 
 - **To keep a skill**, propose it for your repository's bundle with `pnpm exec oak-skills promote --new <name>`. It removes the local draft, and the skill arrives with the next release.
 - **Otherwise**, delete it.
@@ -83,7 +83,7 @@ Keep each `AGENTS.md` to about 100 lines of orientation: what the repository is,
 | Code | Meaning                                                                                                                                           |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 64   | The command line was wrong, such as an unknown command or option. The message says what was wrong; run the command with `--help` for its options. |
-| 70   | A bug in `oak-skills`. Please report it in a `skill-feedback` issue in the central repository, with the command you ran and its output.           |
+| 70   | A bug in `oak-skills`. Please report it in a `skill-feedback` issue in oak-agent-skills, with the command you ran and its output.                 |
 
 ## Associated documentation
 

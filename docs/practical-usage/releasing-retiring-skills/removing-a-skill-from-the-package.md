@@ -16,11 +16,11 @@ config:
 ---
 flowchart TD
   accTitle: Removing a skill from the package
-  accDescr: If you only want a shared skill out of your own repository, you leave it out with shared.exclude instead. Otherwise, in the central repository, a skill in a repository specific bundle is deleted from skills/repos. A shared skill must be deprecated first, then once the deprecation period is over it's deleted from skills/shared and groups.json. Either way, you regenerate the skills index, add a changeset and open a pull request. Once it's released, each repository that received the skill merges its skills update, and oak-skills sync removes the skill.
+  accDescr: If you only want a shared skill out of your own repository, you leave it out with shared.exclude instead. Otherwise, in oak-agent-skills, a skill in a repository specific bundle is deleted from skills/repos. A shared skill must be deprecated first, then once the deprecation period is over it's deleted from skills/shared and groups.json. Either way, you regenerate the skills index, add a changeset and open a pull request. Once it's released, each repository that received the skill merges its skills update, and oak-skills sync removes the skill.
 
   Q0{"Just unwanted in your repository?"}
   X["Leave it out with <code>shared.exclude</code> instead"]
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     Q{"Which kind of skill?"}
     B1["Delete it from <code>skills/repos/</code>"]
@@ -65,7 +65,7 @@ _Rectangles are things you do, rounded boxes happen for you, diamonds are decisi
 
 A skill in a repository specific bundle only reaches its own repository, so removing it affects nobody else. For example, Oak-Web-Application no longer needs `owa-routing`.
 
-1. **In the central repository:** delete `skills/repos/owa/owa-routing/`.
+1. **In oak-agent-skills:** delete `skills/repos/owa/owa-routing/`.
 2. Regenerate the skills index with `pnpm readme:skills`, and add a changeset with `pnpm changeset`. A change to a repository specific bundle is never `major`, because it only affects one repository.
 3. Run `pnpm validate`, then open a pull request for the skills maintainers to review.
 
@@ -77,7 +77,7 @@ If it was the last skill in your repository specific bundle, the bundle no longe
 
 Removing a shared skill is a breaking change, so [deprecate it](deprecating-a-skill.md) first and wait for the deprecation period to end. For example, `oak-pr-create` was deprecated in favour of `oak-pr-open`, and the period is over.
 
-1. **In the central repository:** delete `skills/shared/oak-pr-create/`, and remove it from every group in `skills/shared/groups.json`.
+1. **In oak-agent-skills:** delete `skills/shared/oak-pr-create/`, and remove it from every group in `skills/shared/groups.json`.
 2. Regenerate the skills index with `pnpm readme:skills`.
 3. Add a changeset with `pnpm changeset`. Removing a shared skill is a breaking change, so mark the pull request title with `!`, such as `feat!: remove oak-pr-create`. [Versioning](versioning.md) explains how to record it.
 4. Run `pnpm validate`, then open a pull request for the skills maintainers to review.

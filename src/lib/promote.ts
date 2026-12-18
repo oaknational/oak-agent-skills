@@ -29,7 +29,7 @@ import { BUNDLE_CODE } from './validate/central-repo.ts';
 
 export type Bump = 'patch' | 'minor' | 'major';
 export const BUMPS: readonly Bump[] = ['patch', 'minor', 'major'];
-// Conventional Commits headers, checked by commitlint in the central repository, stay under 100.
+// Conventional Commits headers, checked by commitlint in oak-agent-skills, stay under 100.
 const MAX_TITLE = 100;
 
 export const BUMP_RULES = `Which version bump does this change need?
@@ -208,7 +208,7 @@ async function askBump(
 interface Located {
   root: string;
   version: string;
-  // The skill's folder in the central repository.
+  // The skill's folder in oak-agent-skills.
   source: string;
   // Folders in this repository holding the change.
   localFolders: string[];
@@ -421,7 +421,7 @@ function applyEdit(clone: string, work: string, located: Located): boolean {
     git(clone, 'rev-parse', '--verify', '--quiet', `refs/tags/${tag}`);
   } catch {
     throw fail(
-      `The central repository has no release tag ${tag}, so promote can't find the version your copy came from.`,
+      `oak-agent-skills has no release tag ${tag}, so promote can't find the version your copy came from.`,
     );
   }
   const worktree = join(work, 'at-tag');
@@ -443,9 +443,7 @@ function applyEdit(clone: string, work: string, located: Located): boolean {
   if (applied.status === 0) return false;
   const conflicted = git(clone, 'diff', '--name-only', '--diff-filter=U');
   if (conflicted === '') {
-    throw fail(
-      `The change couldn't be applied to the central repository: ${applied.stderr.trim()}`,
-    );
+    throw fail(`The change couldn't be applied to oak-agent-skills: ${applied.stderr.trim()}`);
   }
   git(clone, 'add', '--all', '--', located.source);
   return true;
@@ -512,7 +510,7 @@ export async function promote(
     let conflicted = false;
     if (options.isNew) {
       if (existsSync(join(clone, located.source))) {
-        throw fail(`The central repository already has ${located.source}.`);
+        throw fail(`oak-agent-skills already has ${located.source}.`);
       }
       if (located.newBundle !== undefined) {
         addBundleOwners(clone, located.newBundle);
