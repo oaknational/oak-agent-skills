@@ -113,7 +113,7 @@ describe('promote, 6.1: preconditions', () => {
     expect(github.cloned).toBe(0);
   });
 
-  it('stops without write access to the central repository', async () => {
+  it('stops without write access to oak-agent-skills', async () => {
     const repo = consumer();
     editAlpha(repo.root);
     await expect(
@@ -406,7 +406,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     const remote = central();
     remote.commitToMain({ 'skills/shared/oak-alpha': null }, 'feat!: remove oak-alpha');
     await expect(run(repo.root, fakeGitHub(remote)).promise).rejects.toThrow(
-      "The change couldn't be applied to the central repository",
+      "The change couldn't be applied to oak-agent-skills",
     );
     expect(repo.git('status', '--porcelain')).toBe(`M ${ALPHA}`);
   });
@@ -419,7 +419,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
       removeTree(pkg);
     });
     await expect(run(repo.root, fakeGitHub(central('9.9.9'))).promise).rejects.toThrow(
-      'The central repository has no release tag v1.2.3',
+      'oak-agent-skills has no release tag v1.2.3',
     );
   });
 
@@ -460,7 +460,7 @@ describe('promote, 6.4 to 6.7: the pull request', () => {
     ).toContain("'@oaknational/oak-agent-skills': minor");
   });
 
-  it('gives a title that passes the central repository commitlint check', () => {
+  it('gives a title that passes commitlint in oak-agent-skills', () => {
     const title = pullRequestTitle('oak-alpha', 'major', 'Remove the old checklist.');
     const result = spawnSync(join(repoRoot, 'node_modules/.bin/commitlint'), [], {
       cwd: repoRoot,
@@ -556,7 +556,7 @@ describe('promote --new, 6.8', () => {
     ).rejects.toThrow('The synced skills need attention before promoting a new one.');
   });
 
-  it('stops when the central repository already has the skill', async () => {
+  it('stops when oak-agent-skills already has the skill', async () => {
     const repo = consumer();
     writeTree(repo.root, { '.agents/skills/owa-x/SKILL.md': skillText({ name: 'owa-x' }) });
     const remote = central();
@@ -567,7 +567,7 @@ describe('promote --new, 6.8', () => {
       },
     });
     await expect(run(repo.root, github, { name: 'owa-x', isNew: true }).promise).rejects.toThrow(
-      'The central repository already has skills/repos/owa/owa-x.',
+      'oak-agent-skills already has skills/repos/owa/owa-x.',
     );
   });
 });
@@ -721,7 +721,7 @@ describe('promote --new --repo, the first skill of a new bundle', () => {
     );
   });
 
-  it('stops when the central repository already has the new bundle', async () => {
+  it('stops when oak-agent-skills already has the new bundle', async () => {
     const repo = noBundle();
     draft(repo);
     const remote = central();
@@ -733,7 +733,7 @@ describe('promote --new --repo, the first skill of a new bundle', () => {
     });
     await expect(
       run(repo.root, github, { name: 'ora-lint', isNew: true, repo: 'ora' }).promise,
-    ).rejects.toThrow('The central repository already has skills/repos/ora/ora-lint.');
+    ).rejects.toThrow('oak-agent-skills already has skills/repos/ora/ora-lint.');
   });
 });
 

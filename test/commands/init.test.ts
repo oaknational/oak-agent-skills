@@ -364,7 +364,7 @@ describe('oak-skills init warnings and errors', () => {
     const { err } = await init(root);
     expect(err).toContain("Note: .agents/skills/team-notes wasn't written by oak-skills.");
     expect(err).toContain(
-      "Note: .claude/skills/old-skill wasn't written by oak-skills. Move a skill like this into the central repository",
+      "Note: .claude/skills/old-skill wasn't written by oak-skills. Move a skill like this into oak-agent-skills",
     );
   });
 

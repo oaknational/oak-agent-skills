@@ -134,13 +134,13 @@ describe('oak-skills validate', () => {
     ).toBe(0);
   });
 
-  it('refuses to run outside the central repository', async () => {
+  it('refuses to run outside oak-agent-skills', async () => {
     const repo = createTempRepo('single-package');
     repos.push(repo);
     expect(await validateIn(repo.root)).toEqual({
       code: 1,
       out: '',
-      err: 'oak-skills: oak-skills validate only runs in the central oak-agent-skills repository.\nConsuming repositories run "oak-skills check" instead.',
+      err: 'oak-skills: oak-skills validate only runs in the oak-agent-skills repository.\nConsuming repositories run "oak-skills check" instead.',
     });
   });
 });

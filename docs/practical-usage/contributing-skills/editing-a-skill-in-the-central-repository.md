@@ -1,8 +1,8 @@
-# Editing a skill in the central repository
+# Improving a skill in oak-agent-skills
 
-You can change any published skill with a pull request in the central repository. Use this when your repository doesn't have the package yet, or when you'd rather work here. If your repository already receives the skill, [editing the synced skill and promoting it](editing-a-synced-skill-and-promoting-it-to-the-package.md) does steps 4 and 6 for you.
+You can change any published skill with a pull request in oak-agent-skills. Use this when your repository doesn't have the package yet, or when you'd rather work here. If your repository already receives the skill, [improving it in your repository and contributing it back](editing-a-synced-skill-and-promoting-it-to-the-package.md) does steps 4 and 6 for you.
 
-For example, you want `oak-tdd` to warn against tests that only check a button exists, rather than what happens when someone clicks it. Every step runs in the central repository.
+For example, you want `oak-tdd` to warn against tests that only check a button exists, rather than what happens when someone clicks it. Every step runs in oak-agent-skills.
 
 ```mermaid
 ---
@@ -15,10 +15,10 @@ config:
   themeCSS: "code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; white-space: nowrap; display: inline-block; background: #ffffff; color: #0b2433; border: 1px solid #1b4965; border-radius: 999px; padding: 1px 8px; margin: 2px 0; } .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; text-decoration: underline; }"
 ---
 flowchart TD
-  accTitle: Editing a skill in the central repository
-  accDescr: In the central repository, you edit the skill, set its updated date, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository that receives the skill gets the change in its next skills update.
+  accTitle: Improving a skill in oak-agent-skills
+  accDescr: In oak-agent-skills, you edit the skill, set its updated date, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, and it's released, each repository that receives the skill gets the change in its next skills update.
 
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     A["Edit the skill in <code>skills/shared/</code>"]
     B["Set its updated date and add a changeset<br/><code>pnpm changeset</code>"]
@@ -52,7 +52,7 @@ _Rectangles are things you do, rounded boxes happen for you, the diamond is a de
 
 ## Steps
 
-1. If you haven't worked in the central repository before, follow [Setting up](../../../CONTRIBUTING.md#setting-up) once.
+1. If you haven't worked in oak-agent-skills before, follow [Setting up oak-agent-skills](setting-up-oak-agent-skills.md) once.
 2. Create a branch from `main`.
 3. Edit the skill. A shared skill is in `skills/shared/`, such as `skills/shared/oak-tdd/`, and a skill in a repository specific bundle is in `skills/repos/<code>/`. The change can be in `SKILL.md` or in a file in the skill's `references/` folder. The [skill rules](../../writing-contributing-skills/skill-rules.md) cover what belongs in a skill.
 4. In the skill's `SKILL.md`, set `metadata.updated` to today's date, whichever of its files you changed:
@@ -104,4 +104,4 @@ For a small change, you can use GitHub's web editor instead:
 
 - [Skill rules](../../writing-contributing-skills/skill-rules.md): the full rules for writing a skill
 - [Versioning](../releasing-retiring-skills/versioning.md): which bump a change needs
-- [Editing a synced skill and promoting it to the package](editing-a-synced-skill-and-promoting-it-to-the-package.md): the same change from a repository that receives the skill
+- [Improving a skill in your repository and contributing it back to oak-agent-skills](editing-a-synced-skill-and-promoting-it-to-the-package.md): the same change from a repository that receives the skill

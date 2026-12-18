@@ -2,7 +2,7 @@
 
 Deprecate a skill when another skill replaces it. The old skill keeps working, but its description tells agents and people what to use instead, which gives repositories time to move before it's removed.
 
-For example, if `oak-pr-create` were replaced by a new `oak-pr-open`. Every step in the diagram below runs in the central repository.
+For example, if `oak-pr-create` were replaced by a new `oak-pr-open`. Every step in the diagram below runs in oak-agent-skills.
 
 ```mermaid
 ---
@@ -16,9 +16,9 @@ config:
 ---
 flowchart TD
   accTitle: Deprecating a skill
-  accDescr: In the central repository, you add the replacement skill, then mark the old skill as deprecated in its SKILL.md, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, it's released, and agents see what replaces the old skill. After two minor releases or 60 days, whichever is later, the skills maintainers remove the old skill.
+  accDescr: In oak-agent-skills, you add the replacement skill, then mark the old skill as deprecated in its SKILL.md, regenerate the skills index, add a changeset, check it with pnpm validate and open a pull request. Once the skills maintainers approve and merge it, it's released, and agents see what replaces the old skill. After two minor releases or 60 days, whichever is later, the skills maintainers remove the old skill.
 
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     A["Add the replacement skill"]
     B["Mark the old skill as deprecated in its <code>SKILL.md</code>"]

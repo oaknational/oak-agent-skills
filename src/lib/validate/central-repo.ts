@@ -20,7 +20,7 @@ export const BUNDLE_CODE = /^[a-z]{2,4}$/;
 
 export function findCentralRoot(cwd: string): string {
   const notCentral = new OakSkillsError(
-    'oak-skills validate only runs in the central oak-agent-skills repository.',
+    'oak-skills validate only runs in the oak-agent-skills repository.',
     { hint: 'Consuming repositories run "oak-skills check" instead.' },
   );
   let root: string;

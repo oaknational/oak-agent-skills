@@ -10,7 +10,7 @@ import type { Command } from './command.ts';
 export const promote: Command = {
   name: 'promote',
   summary:
-    'Send a local edit to a skill, or a new skill for this repository, to the central repository as a pull request.',
+    'Send a local edit to a skill, or a new skill for this repository, to oak-agent-skills as a pull request.',
   usage:
     'oak-skills promote <name> [--new [--repo <code>]] [--bump <patch|minor|major>] [--message <text>] [--dry-run]',
   options: {

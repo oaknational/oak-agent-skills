@@ -34,7 +34,7 @@
       }
     },
     "skills": {
-      "description": "Each synced skill, where it lives in the central repository, and a checksum of every file in it.",
+      "description": "Each synced skill, where it lives in oak-agent-skills, and a checksum of every file in it.",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/skillName" },
       "additionalProperties": {
@@ -43,7 +43,7 @@
         "required": ["source", "files"],
         "properties": {
           "source": {
-            "description": "The skill's folder in the central repository.",
+            "description": "The skill's folder in oak-agent-skills.",
             "type": "string",
             "pattern": "^skills/(?:shared|repos/[a-z0-9]{2,4})/[a-z0-9]+(?:-[a-z0-9]+)*$"
           },

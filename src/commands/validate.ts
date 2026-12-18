@@ -11,7 +11,7 @@ const plural = (count: number, word: string) => `${String(count)} ${word}${count
 
 export const validate: Command = {
   name: 'validate',
-  summary: 'Check every skill against our rules. Runs only in the central repository.',
+  summary: 'Check every skill against our rules. Runs only in oak-agent-skills.',
   usage: 'oak-skills validate [path...]',
   options: {},
   allowPositionals: true,

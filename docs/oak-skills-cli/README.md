@@ -1,6 +1,6 @@
 # The `oak-skills` command-line tool
 
-`oak-skills` is the command-line tool in the `@oaknational/oak-agent-skills` package. A consuming repository uses it to receive Oak's agent skills, keep them up to date, and send improvements back to the central repository.
+`oak-skills` is the command-line tool in the `@oaknational/oak-agent-skills` package. A consuming repository uses it to receive Oak's agent skills, keep them up to date, and send improvements back to oak-agent-skills.
 
 ## Usage
 
@@ -12,14 +12,14 @@ Every command finds the repository root with git and acts there, whichever folde
 
 ## Commands
 
-| Command                                         | What it does                                                                                                   |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [`oak-skills init`](oak-skills-init.md)         | Sets up a repository to receive Oak skills. Only creates what's missing.                                       |
-| [`oak-skills sync`](oak-skills-sync.md)         | Writes the skills the repository receives into `.agents/skills/`, and links them for Claude Code.              |
-| [`oak-skills status`](oak-skills-status.md)     | Reports whether the synced skills still match the package, without changing anything.                          |
-| [`oak-skills check`](oak-skills-check.md)       | Fails if the synced skills have changed or are out of date, naming the fix. For CI.                            |
-| [`oak-skills promote`](oak-skills-promote.md)   | Sends a local edit to a skill, or a new skill for the repository, to the central repository as a pull request. |
-| [`oak-skills validate`](oak-skills-validate.md) | Checks every skill against the rules. Runs only in the central repository.                                     |
+| Command                                         | What it does                                                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [`oak-skills init`](oak-skills-init.md)         | Sets up a repository to receive Oak skills. Only creates what's missing.                                 |
+| [`oak-skills sync`](oak-skills-sync.md)         | Writes the skills the repository receives into `.agents/skills/`, and links them for Claude Code.        |
+| [`oak-skills status`](oak-skills-status.md)     | Reports whether the synced skills still match the package, without changing anything.                    |
+| [`oak-skills check`](oak-skills-check.md)       | Fails if the synced skills have changed or are out of date, naming the fix. For CI.                      |
+| [`oak-skills promote`](oak-skills-promote.md)   | Sends a local edit to a skill, or a new skill for the repository, to oak-agent-skills as a pull request. |
+| [`oak-skills validate`](oak-skills-validate.md) | Checks every skill against the rules. Runs only in oak-agent-skills.                                     |
 
 ## Global options
 

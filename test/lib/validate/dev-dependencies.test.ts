@@ -13,10 +13,10 @@ describe('loadDevDependencies', () => {
     expect(yaml.parse('a: 1')).toEqual({ a: 1 });
   });
 
-  it('explains that validate only runs in the central repository when they are missing', async () => {
+  it('explains that validate only runs in oak-agent-skills when they are missing', async () => {
     const promise = loadDevDependencies(() => Promise.reject(notFound()));
     await expect(promise).rejects.toBeInstanceOf(OakSkillsError);
-    await expect(promise).rejects.toThrow('only runs in the central oak-agent-skills repository');
+    await expect(promise).rejects.toThrow('only runs in the oak-agent-skills repository');
   });
 
   it('rethrows any other failure', async () => {

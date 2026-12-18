@@ -1,6 +1,6 @@
-# Proposing a skill for your repository specific bundle
+# Adding a skill that belongs to your repository
 
-A skill that only makes sense in your repository belongs in a repository specific skill bundle: `skills/repos/<repository-shortcode>/` in the central repository. You draft the skill's folder, with its `SKILL.md`, in your repository's `.agents/skills/` folder. Then `oak-skills promote --new` proposes that folder for your bundle, as a pull request in the central repository.
+A skill that only makes sense in your repository belongs in a repository specific skill bundle: `skills/repos/<repository-shortcode>/` in oak-agent-skills. You draft the skill's folder, with its `SKILL.md`, in your repository's `.agents/skills/` folder. Then `oak-skills promote --new` proposes that folder for your bundle, as a pull request in oak-agent-skills.
 
 Each repository has a code of two to four lowercase letters, such as `owa` for Oak-Web-Application. The skills maintainers choose it when the repository proposes its first skill. `oak` is reserved for shared skills. Every skill in a repository specific bundle must start with its code and a hyphen, so a routing skill for Oak-Web-Application is called `owa-routing`.
 
@@ -17,8 +17,8 @@ config:
   themeCSS: "code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; white-space: nowrap; display: inline-block; background: #ffffff; color: #0b2433; border: 1px solid #1b4965; border-radius: 999px; padding: 1px 8px; margin: 2px 0; } .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; text-decoration: underline; }"
 ---
 flowchart TD
-  accTitle: Proposing a skill for your repository specific bundle
-  accDescr: In your repository, you draft the skill. If your repository already has a repository specific bundle, you propose it with oak-skills promote --new. If not, you get a code from the skills maintainers and propose it with promote --new --repo and that code. Either way, promote opens a pull request in the central repository and removes your local draft. Once the maintainers approve and merge it, and it's released, Dependabot brings it to your repository. For a bundle's first skill, you then set repo in oakSkills and sync.
+  accTitle: Adding a skill that belongs to your repository
+  accDescr: In your repository, you draft the skill. If your repository already has a repository specific bundle, you propose it with oak-skills promote --new. If not, you get a code from the skills maintainers and propose it with promote --new --repo and that code. Either way, promote opens a pull request in oak-agent-skills and removes your local draft. Once the maintainers approve and merge it, and it's released, Dependabot brings it to your repository. For a bundle's first skill, you then set repo in oakSkills and sync.
 
   subgraph yours [Your repository]
     direction TB
@@ -31,7 +31,7 @@ flowchart TD
     H["Merge the skills update"]
     J["Set <code>repo</code> in <code>oakSkills</code>, then sync"]
   end
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     E(["Pull request opened"])
     F{"Approved?"}
@@ -79,9 +79,9 @@ _Rectangles are things you do, rounded boxes happen for you, diamonds are decisi
    pnpm exec oak-skills promote owa-routing --new
    ```
 
-   `promote` opens a pull request that adds the skill to `skills/repos/owa/` in the central repository, then removes your local draft.
+   `promote` opens a pull request that adds the skill to `skills/repos/owa/` in oak-agent-skills, then removes your local draft.
 
-4. **In the central repository:** the skills maintainers review the pull request, and merge it.
+4. **In oak-agent-skills:** the skills maintainers review the pull request, and merge it.
 
 5. **Back in your repository:** the next release brings the skill to your repository as part of the usual [skills update](../receiving-skills/receiving-a-skills-update.md).
 
@@ -97,7 +97,7 @@ If your repository has no repository specific bundle yet, it has no code either.
    pnpm exec oak-skills promote ora-lint-rules --new --repo ora
    ```
 
-   As well as the skill, the pull request adds a line for `skills/repos/ora/` to the central repository's `CODEOWNERS`, and adds `ora` to its spelling list.
+   As well as the skill, the pull request adds a line for `skills/repos/ora/` to `CODEOWNERS` in oak-agent-skills, and adds `ora` to its spelling list.
 
 4. In the pull request, add your team to the new `CODEOWNERS` line.
 5. Once your repository has updated to a release with the skill in it, set `"repo": "ora"` in `oakSkills`, run `pnpm exec oak-skills sync`, and commit the result.

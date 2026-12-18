@@ -1,6 +1,6 @@
 # `oak-skills validate`
 
-Checks every skill against the [skill rules](../writing-contributing-skills/skill-rules.md). It only runs in the central repository, where `pnpm validate` runs it.
+Checks every skill against the [skill rules](../writing-contributing-skills/skill-rules.md). It only runs in oak-agent-skills, where `pnpm validate` runs it.
 
 ## Usage
 
@@ -23,14 +23,14 @@ pnpm exec oak-skills validate [path...]
 
 ## Exit codes
 
-| Code | Meaning                                                                                                  |
-| ---- | -------------------------------------------------------------------------------------------------------- |
-| 0    | Every skill passed.                                                                                      |
-| 1    | At least one problem, or `validate` was run outside the central repository. Each problem names its file. |
-| 64   | The command line itself was wrong, such as an unknown option.                                            |
-| 70   | A bug in `oak-skills`.                                                                                   |
+| Code | Meaning                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------- |
+| 0    | Every skill passed.                                                                                |
+| 1    | At least one problem, or `validate` was run outside oak-agent-skills. Each problem names its file. |
+| 64   | The command line itself was wrong, such as an unknown option.                                      |
+| 70   | A bug in `oak-skills`.                                                                             |
 
-Outside the central repository, it suggests [`oak-skills check`](oak-skills-check.md) instead.
+Outside oak-agent-skills, it suggests [`oak-skills check`](oak-skills-check.md) instead.
 
 ## Associated documentation
 

@@ -18,9 +18,7 @@ Everyone taking part in this project is expected to follow the [code of conduct]
 
 ### Setting up
 
-1. Run `nvm use` to set Node 24.22.1 or a later Node 24, as `.nvmrc` and `engines` say, then run `corepack enable` so that `pnpm` runs the version in `package.json`.
-2. Install the non-npm tools the checks use via Homebrew or an equivalent package manager: gitleaks, lychee, actionlint and zizmor.
-3. Run `pnpm install`. It also installs the git hooks, which check each commit.
+Follow [Setting up oak-agent-skills](docs/practical-usage/contributing-skills/setting-up-oak-agent-skills.md) once. It covers Node, pnpm, the tools the checks use and the git hooks.
 
 `AGENTS.md` lists every command, and CI runs the same checks on every pull request.
 

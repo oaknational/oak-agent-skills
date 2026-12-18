@@ -18,7 +18,7 @@ export interface CentralRemote {
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, env: isolatedGitEnv, encoding: 'utf8' }).trim();
 
-// The central repository at release tag v<version>, built from the stand-in package's skills.
+// oak-agent-skills at release tag v<version>, built from the stand-in package's skills.
 export function createCentralRemote(version = '1.2.3', packageDir = packageFixture): CentralRemote {
   const base = makeTempDir('central');
   const work = join(base, 'work');

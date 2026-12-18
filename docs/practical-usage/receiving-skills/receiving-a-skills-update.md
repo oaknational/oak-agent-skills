@@ -14,9 +14,9 @@ config:
 ---
 flowchart TD
   accTitle: Receiving a skills update
-  accDescr: When a new version is released from the central repository, Dependabot opens an update pull request in your repository. The sync workflow automatically adds a commit with the updated skills, and the checks run again, including oak-skills check. You read the release notes and review the sync commit. If there's no problem, you merge it. If there is, you stay on an older version.
+  accDescr: When a new version is released from oak-agent-skills, Dependabot opens an update pull request in your repository. The sync workflow automatically adds a commit with the updated skills, and the checks run again, including oak-skills check. You read the release notes and review the sync commit. If there's no problem, you merge it. If there is, you stay on an older version.
 
-  subgraph central [Central repository]
+  subgraph central [oak-agent-skills]
     direction TB
     A(["New version released"])
   end

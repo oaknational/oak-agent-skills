@@ -35,7 +35,7 @@ Moving a skill out of a group, such as out of `base`, takes it away from every r
 
 ## Recording the bump
 
-- **In the central repository**, run `pnpm changeset`, choose the bump and write a one-line summary. Any change to `skills/`, `templates/` or `src/` needs one, and CI fails without it.
+- **In oak-agent-skills**, run `pnpm changeset`, choose the bump and write a one-line summary. Any change to `skills/`, `templates/` or `src/` needs one, and CI fails without it.
 - **With `oak-skills promote`**, the changeset is added for you. `promote` asks which bump the change needs, or takes it from `--bump`. It suggests `patch` for an edit and `minor` for a new skill.
 
 ## Associated documentation

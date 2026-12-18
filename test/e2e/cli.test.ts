@@ -46,7 +46,7 @@ describe('the built oak-skills validate command', () => {
         encoding: 'utf8',
       });
       expect(refused.status).toBe(1);
-      expect(refused.stderr).toContain('only runs in the central oak-agent-skills repository');
+      expect(refused.stderr).toContain('only runs in the oak-agent-skills repository');
     } finally {
       central.cleanup();
       consumer.cleanup();

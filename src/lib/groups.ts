@@ -12,7 +12,7 @@ export interface OakSkillsConfig {
 
 export interface ResolvedSkill {
   name: string;
-  // The skill's folder inside the package, which is also its path in the central repository.
+  // The skill's folder inside the package, which is also its path in oak-agent-skills.
   source: string;
 }
 
